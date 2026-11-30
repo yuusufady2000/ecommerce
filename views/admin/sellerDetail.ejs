@@ -1,0 +1,393 @@
+<%- include('../includes/head.ejs') %>
+<link rel="stylesheet" href="/css/sellerApp.css">
+</head>
+
+<body>
+
+    <main class="seller-details-page">
+
+        <div class="seller-details-header">
+            <div>
+                <a href="/admin/sellerApplication" class="back-link">
+                    &larr; Back to seller applications
+                </a>
+
+                <h1>Seller Application Details</h1>
+                <p>Review the seller's submitted information.</p>
+            </div>
+
+            <span class="application-status <%= user.sellerStatus %>">
+                <%= user.sellerStatus || 'Pending' %>
+            </span>
+        </div>
+
+        <section class="seller-details-card">
+
+            <!-- Seller Heading -->
+            <div class="seller-card-heading">
+
+                <div class="seller-avatar">
+                    <%= user.sellerApplication.name
+                        ? user.sellerApplication.name.charAt(0).toUpperCase()
+                        : 'S' %>
+                </div>
+
+                <div>
+                    <h2>
+                        <%= user.sellerApplication.name || 'Name not provided' %>
+                    </h2>
+
+                    <p>Seller application</p>
+                </div>
+
+            </div>
+
+
+            <!-- Personal Information -->
+            <div class="seller-section">
+
+                <h3>Personal Information</h3>
+
+                <div class="seller-information-grid">
+
+                    <div class="information-item">
+                        <span>Full Name</span>
+                        <strong>
+                            <%= user.sellerApplication.name || 'Not provided' %>
+                        </strong>
+                    </div>
+
+                    <div class="information-item">
+                        <span>Email Address</span>
+                        <strong>
+                            <%= user.sellerApplication.email || 'Not provided' %>
+                        </strong>
+                    </div>
+
+                    <div class="information-item">
+                        <span>Phone Number</span>
+                        <strong>
+                            <%= user.sellerApplication.phoneNumber || 'Not provided' %>
+                        </strong>
+                    </div>
+
+                    <div class="information-item">
+                        <span>Username</span>
+                        <strong>
+                            <%= user.userName || 'Not provided' %>
+                        </strong>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- Business Information -->
+            <div class="seller-section">
+
+                <h3>Business Information</h3>
+
+                <div class="seller-information-grid">
+
+                    <div class="information-item">
+                        <span>Shop Name</span>
+                        <strong>
+                            <%= user.sellerApplication.shopName || 'Not provided' %>
+                        </strong>
+                    </div>
+
+                    <div class="information-item">
+                        <span>Business Category</span>
+                        <strong>
+                            <%= user.sellerApplication.category || 'Not provided' %>
+                        </strong>
+                    </div>
+
+                    <div class="information-item full-width">
+                        <span>Business Address</span>
+                        <strong>
+                            <%= user.sellerApplication.address || 'Not provided' %>
+                        </strong>
+                    </div>
+
+                    <div class="information-item">
+                        <span>City</span>
+                        <strong>
+                            <%= user.sellerApplication.city || 'Not provided' %>
+                        </strong>
+                    </div>
+
+                    <div class="information-item">
+                        <span>Country</span>
+                        <strong>
+                            <%= user.sellerApplication.country || 'Not provided' %>
+                        </strong>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- Application Information -->
+            <div class="seller-section">
+
+                <h3>Application Information</h3>
+
+                <div class="seller-information-grid">
+
+                    <div class="information-item">
+                        <span>Application Status</span>
+                        <strong>
+                            <%= user.sellerStatus || 'Pending' %>
+                        </strong>
+                    </div>
+
+                    <div class="information-item">
+                        <span>Account Email</span>
+                        <strong>
+                            <%= user.email || 'Not provided' %>
+                        </strong>
+                    </div>
+
+                    <div class="information-item">
+                        <span>Application Date</span>
+                        <strong>
+                            <%= user.updatedAt
+                                ? new Date(user.updatedAt).toLocaleDateString()
+                                : 'Not available' %>
+                        </strong>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- Action Buttons -->
+            <% if (user.sellerStatus === 'pending') { %>
+
+                <div class="seller-action-buttons">
+
+                    <button
+                        type="button"
+                        class="approve-button"
+                        id="openApproveModal">
+                        Approve
+                    </button>
+
+                    <button
+                        type="button"
+                        class="reject-button"
+                        id="openRejectModal">
+                        Reject
+                    </button>
+
+                </div>
+
+            <% } else { %>
+
+                <div class="seller-action-buttons">
+                    <p>
+                        This application has already been
+                        <strong><%= user.sellerStatus %></strong>.
+                    </p>
+                </div>
+
+            <% } %>
+
+        </section>
+
+    </main>
+
+
+    <!-- APPROVE CONFIRMATION MODAL -->
+    <div class="seller-modal-overlay" id="approveModal">
+
+        <div class="seller-modal">
+
+            <button
+                type="button"
+                class="modal-close"
+                data-close-modal
+                aria-label="Close modal">
+                &times;
+            </button>
+
+            <div class="modal-icon approve-icon">
+                &#10003;
+            </div>
+
+            <h2>Approve Seller Application?</h2>
+
+            <p>
+                Are you sure you want to approve
+                <strong>
+                    <%= user.sellerApplication.shopName || 'this seller' %>
+                </strong>?
+
+                This seller will be allowed to sell products
+                on your platform.
+            </p>
+
+            <form
+                action="/admin/sellerApplication/<%= user._id %>/approve"
+                method="POST">
+
+                <input
+                    type="hidden"
+                    name="_csrf"
+                    value="<%= csrfToken %>">
+
+                <div class="modal-actions">
+
+                    <button
+                        type="button"
+                        class="modal-cancel"
+                        data-close-modal>
+                        Cancel
+                    </button>
+
+                    <button
+                        type="submit"
+                        class="modal-confirm approve-confirm">
+                        Yes, Approve
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <!-- REJECT CONFIRMATION MODAL -->
+    <div class="seller-modal-overlay" id="rejectModal">
+
+        <div class="seller-modal">
+
+            <button
+                type="button"
+                class="modal-close"
+                data-close-modal
+                aria-label="Close modal">
+                &times;
+            </button>
+
+            <div class="modal-icon reject-icon">
+                &#10005;
+            </div>
+
+            <h2>Reject Seller Application?</h2>
+
+            <p>
+                Please provide a reason for rejecting
+                <strong>
+                    <%= user.sellerApplication.shopName || 'this seller' %>
+                </strong>.
+
+                The message will help the applicant understand
+                your decision.
+            </p>
+
+            <form
+                action="/admin/sellerApplication/<%= user._id %>/reject"
+                method="POST">
+
+                <input
+                    type="hidden"
+                    name="_csrf"
+                    value="<%= csrfToken %>">
+
+                <div class="reject-message-field">
+
+                    <label for="rejectReason">
+                        Rejection Message
+                    </label>
+
+                    <textarea
+                        id="rejectReason"
+                        name="rejectReason"
+                        rows="5"
+                        placeholder="Explain why this application is being rejected..."
+                        minlength="5"
+                        maxlength="500"
+                        required></textarea>
+
+                    <small>
+                        Maximum 500 characters.
+                    </small>
+
+                </div>
+
+                <div class="modal-actions">
+
+                    <button
+                        type="button"
+                        class="modal-cancel"
+                        data-close-modal>
+                        Cancel
+                    </button>
+
+                    <button
+                        type="submit"
+                        class="modal-confirm reject-confirm">
+                        Reject Application
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <!-- MODAL JAVASCRIPT -->
+    <script>
+        const approveModal = document.getElementById('approveModal');
+        const rejectModal = document.getElementById('rejectModal');
+
+        const openApproveModal = document.getElementById('openApproveModal');
+        const openRejectModal = document.getElementById('openRejectModal');
+
+        if (openApproveModal) {
+            openApproveModal.addEventListener('click', () => {
+                approveModal.classList.add('active');
+            });
+        }
+
+        if (openRejectModal) {
+            openRejectModal.addEventListener('click', () => {
+                rejectModal.classList.add('active');
+            });
+        }
+
+        document.querySelectorAll('[data-close-modal]').forEach(button => {
+            button.addEventListener('click', () => {
+                approveModal.classList.remove('active');
+                rejectModal.classList.remove('active');
+            });
+        });
+
+        [approveModal, rejectModal].forEach(modal => {
+            modal.addEventListener('click', event => {
+                if (event.target === modal) {
+                    modal.classList.remove('active');
+                }
+            });
+        });
+
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape') {
+                approveModal.classList.remove('active');
+                rejectModal.classList.remove('active');
+            }
+        });
+    </script>
+
+    <%- include('../includes/end.ejs') %>

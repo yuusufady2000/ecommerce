@@ -1,0 +1,57 @@
+
+<div>
+    <header>
+        <button>Menu</button>
+        <nav>
+          <ul>
+    <li><a href="/shop">Shop</a></li>
+    <li><a href="/products">Products</a></li>
+
+    <% if (isAuthenticated) { %>
+
+        <% if (isSeller) { %>
+            <li><a href="/add-product">Add Product</a></li>
+            <li><a href="/">My Products</a></li>
+        <% } else if (sellerStatus === 'pending') { %>
+            <li><a href="/notification">Application Pending</a></li>
+        <% } else if (sellerStatus === 'rejected') { %>
+            <li><a href="/become-seller">Edit Seller Application</a></li>
+        <% } else { %>
+            <li><a href="/become-seller">Become a Seller</a></li>
+        <% } %>
+
+        <li class="nav-right">
+            <a href="/account">Account</a>
+        </li>
+
+        <li>
+            <a href="/notification">&#128276;</a>
+        </li>
+
+        <li class="logout-item">
+            <form action="/logout" method="POST">
+                <input
+                    type="hidden"
+                    name="_csrf"
+                    value="<%= csrfToken %>"
+                >
+
+                <button type="submit">Logout</button>
+            </form>
+        </li>
+
+    <% } else { %>
+
+        <li class="nav-right">
+            <a href="/login">Sign in</a>
+        </li>
+
+        <li>
+            <a href="/sign-up">Sign up</a>
+        </li>
+
+    <% } %>
+</ul>
+        </nav>
+    </header>
+</div>

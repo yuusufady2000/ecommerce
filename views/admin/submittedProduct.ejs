@@ -1,0 +1,119 @@
+
+<%- include('../includes/head.ejs') %>
+<link rel="stylesheet" href="/css/admin-products.css">
+</head>
+
+<body>
+
+    <main class="admin-products">
+
+        <div class="page-heading">
+            <div>
+                <span class="heading-label">ADMINISTRATION</span>
+                <h1>Product Submissions</h1>
+                <p>Manage and review products submitted by sellers.</p>
+            </div>
+
+            <div class="total-products">
+                <span>Total Products</span>
+                <strong><%= prods.length %></strong>
+            </div>
+        </div>
+
+        <section class="products-panel">
+
+            <div class="panel-heading">
+                <div>
+                    <h2>All Products</h2>
+                    <p>Seller submissions and their current status.</p>
+                </div>
+            </div>
+
+            <div class="table-container">
+
+                <table class="products-table">
+
+                    <thead>
+                        <tr>
+                            <th>Product ID</th>
+                            <th>Seller Name</th>
+                            <th>Seller Gmail</th>
+                            <th>Phone Number</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <% if (prods.length > 0) { %>
+
+                            <% for (let product of prods) { %>
+
+                                <tr>
+
+                                    <td class="product-id">
+                                        <%= product._id %>
+                                    </td>
+
+                                    <td class="seller-name">
+                                        <%= product.userId ? product.userId.name : 'Unavailable' %>
+                                    </td>
+
+                                    <td>
+                                        <%= product.userId ? product.userId.email : 'Unavailable' %>
+                                    </td>
+
+                                    <td>
+                                        <%= product.userId && product.userId.phoneNumber
+                                            ? product.userId.phoneNumber
+                                            : 'Unavailable' %>
+                                    </td>
+
+                                  <td>
+    <span class="status-badge <%= product.status || 'pending' %>">
+        <%= product.status || 'pending' %>
+    </span>
+</td>
+
+                                    <td>
+                                        <a href="/admin/product/<%= product._id %>" class="details-btn">
+                                            Details
+                                            <span>→</span>
+                                        </a>
+                                    </td>
+
+                                </tr>
+
+                            <% } %>
+
+                        <% } else { %>
+
+                            <tr>
+                                <td colspan="6" class="empty-state">
+                                    <div class="empty-icon">📦</div>
+                                    <h3>No Products Found</h3>
+                                    <p>Products submitted by sellers will appear here.</p>
+                                </td>
+                            </tr>
+
+                        <% } %>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <div class="table-footer">
+                Showing <%= prods.length %> product(s)
+            </div>
+
+        </section>
+
+    </main>
+
+    <%- include('../includes/end.ejs') %>
+
+</body>
+</html>

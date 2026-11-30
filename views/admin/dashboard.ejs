@@ -1,0 +1,169 @@
+
+<%- include('../includes/head.ejs') %>
+<link rel="stylesheet" href="/css/admin.css">
+</head>
+
+<body class="admin-body">
+
+    <aside class="admin-sidebar">
+        <div class="sidebar-brand">
+            <h2>Zeal<span>Admin</span></h2>
+        </div>
+
+        <div class="sidebar-profile">
+            <div class="profile-avatar">
+                <%= admin.name.charAt(0).toUpperCase() %>
+            </div>
+            <div>
+                <h4><%= admin.name %></h4>
+                <p>Administrator</p>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <p class="nav-heading">MAIN MENU</p>
+
+            <a href="/admin/dashboard" class="nav-link active">
+                <span>⌂</span> Overview
+            </a>
+
+            <a href="/admin/products" class="nav-link">
+                <span>▣</span> Products
+            </a>
+
+            <a href="/admin/messages" class="nav-link">
+                <span>✉</span> Messages
+               
+                    <span class="nav-count"></span>
+                
+            </a>
+
+            <a href="/admin/complaints" class="nav-link">
+                <span>⚑</span> Complaints
+               
+            </a>
+
+            <a href="/admin/users" class="nav-link">
+                <span>♙</span> Users
+            </a>
+
+            <p class="nav-heading">MANAGEMENT</p>
+
+            <a href="/admin/security" class="nav-link">
+                <span>⚙</span> Security
+            </a>
+
+            <form action="/admin/logout" method="POST" class="sidebar-logout">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <button type="submit" class="nav-link logout-link">
+                    <span>⇥</span> Logout
+                </button>
+            </form>
+        </nav>
+
+        <div class="sidebar-footer">
+            <p>Zeal Admin Panel</p>
+            <small>Administration Centre</small>
+        </div>
+    </aside>
+
+    <main class="admin-main">
+
+        <header class="admin-topbar">
+            <div>
+                <h1>Overview</h1>
+                <p>Manage your marketplace activities.</p>
+            </div>
+
+            <div class="topbar-user">
+                <div class="topbar-avatar">
+                    <%= admin.name.charAt(0).toUpperCase() %>
+                </div>
+                <span><%= admin.name %></span>
+            </div>
+        </header>
+
+        <section class="dashboard-content">
+
+            <div class="welcome-section">
+                <div>
+                    <h2>Welcome back, <%= admin.name %></h2>
+                    <p>Here's what's happening in your marketplace.</p>
+                </div>
+                <a href="/admin/products?status=pending" class="primary-btn">
+                    Review Products
+                </a>
+            </div>
+
+            <div class="stats-grid">
+
+                <div class="stat-card">
+                    <div class="stat-icon blue">▣</div>
+                    <div>
+                        <a href="/admin/submittedProduct">
+                               <p>All Products</p>
+                        </a>
+                     
+
+                       
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon orange">◷</div>
+                    <div>
+                     <a href="/admin/sellerApplication">
+    <p>Seller Applications</p>
+</a>
+                     
+                       
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon green">✓</div>
+                    <div>
+                        <p>Approved Products</p>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon red">✕</div>
+                    <div>
+                        <p>Rejected Products</p>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon purple">♙</div>
+                    <div>
+                        <p>Total Users</p>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon teal">⚑</div>
+                    <div>
+                        <p>Open Complaints</p>
+                    </div>
+                </div>
+
+            </div>
+
+            <section class="dashboard-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h2>Recent Messages</h2>
+                        <p>Recent product notifications and customer complaints.</p>
+                    </div>
+                    <a href="/admin/messages">View all</a>
+                </div>
+
+                
+            </section>
+
+        </section>
+    </main>
+
+</body>
+</html>

@@ -1,0 +1,346 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body.seller-detail-body {
+    background: #f3f4f6;
+    color: #1f2937;
+    font-family: Arial, Helvetica, sans-serif;
+    min-height: 100vh;
+}
+
+.seller-detail-container {
+    width: min(1100px, 92%);
+    margin: 40px auto;
+}
+
+.seller-detail-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.seller-detail-header h1 {
+    font-size: 28px;
+    margin-bottom: 8px;
+}
+
+.seller-detail-header p {
+    color: #6b7280;
+    font-size: 14px;
+}
+
+.back-btn {
+    text-decoration: none;
+    background: #111827;
+    color: white;
+    padding: 12px 18px;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.seller-detail-card {
+    background: white;
+    border-radius: 12px;
+    padding: 25px;
+    margin-bottom: 22px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
+}
+
+.seller-detail-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.seller-detail-card-header h2 {
+    font-size: 20px;
+}
+
+.seller-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 25px;
+}
+
+.seller-detail-item {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow-wrap: anywhere;
+}
+
+.seller-detail-item span {
+    color: #6b7280;
+    font-size: 13px;
+}
+
+.seller-detail-item strong {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.status-badge {
+    padding: 7px 13px;
+    border-radius: 20px;
+    text-transform: capitalize;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.status-badge.pending {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.status-badge.approved {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.status-badge.rejected {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.seller-detail-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 15px;
+    margin-top: 30px;
+}
+
+.approve-btn,
+.reject-btn,
+.modal-cancel-btn {
+    border: none;
+    border-radius: 8px;
+    padding: 13px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.approve-btn {
+    background: #16a34a;
+    color: white;
+}
+
+.approve-btn:hover {
+    background: #15803d;
+}
+
+.reject-btn {
+    background: #dc2626;
+    color: white;
+}
+
+.reject-btn:hover {
+    background: #b91c1c;
+}
+
+.modal-cancel-btn {
+    background: #e5e7eb;
+    color: #374151;
+}
+
+.modal-cancel-btn:hover {
+    background: #d1d5db;
+}
+
+
+/* MODAL OVERLAY */
+
+.seller-modal-overlay {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(17, 24, 39, 0.7);
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    padding: 20px;
+    z-index: 999999;
+}
+
+/* Critical: hidden attribute must always hide the modal */
+.seller-modal-overlay[hidden] {
+    display: none !important;
+}
+
+.seller-modal {
+    position: relative;
+    width: 100%;
+    max-width: 480px;
+    max-height: 90vh;
+    overflow-y: auto;
+
+    background: white;
+    border-radius: 16px;
+    padding: 35px;
+
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+
+    animation: sellerModalAppear 0.2s ease-out;
+}
+
+@keyframes sellerModalAppear {
+    from {
+        opacity: 0;
+        transform: translateY(15px) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.seller-modal-close {
+    position: absolute;
+    top: 15px;
+    right: 18px;
+
+    border: none;
+    background: transparent;
+    color: #6b7280;
+
+    font-size: 30px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.seller-modal-close:hover {
+    color: #111827;
+}
+
+.seller-modal-icon {
+    width: 55px;
+    height: 55px;
+    border-radius: 50%;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 28px;
+    font-weight: bold;
+    margin-bottom: 20px;
+}
+
+.approve-icon {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.reject-icon {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+.seller-modal h2 {
+    font-size: 23px;
+    margin-bottom: 12px;
+}
+
+.seller-modal p {
+    color: #6b7280;
+    font-size: 14px;
+    line-height: 1.7;
+    margin-bottom: 25px;
+}
+
+.seller-modal label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+
+.seller-modal textarea {
+    width: 100%;
+    min-height: 130px;
+    resize: vertical;
+
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    padding: 13px;
+
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+    margin-bottom: 20px;
+}
+
+.seller-modal textarea:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.seller-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+body.seller-modal-open {
+    overflow: hidden;
+}
+
+
+/* MOBILE */
+
+@media (max-width: 650px) {
+    .seller-detail-container {
+        margin: 25px auto;
+    }
+
+    .seller-detail-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .seller-detail-header h1 {
+        font-size: 23px;
+    }
+
+    .seller-detail-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .seller-detail-card {
+        padding: 20px;
+    }
+
+    .seller-detail-actions {
+        flex-direction: column;
+    }
+
+    .seller-detail-actions button {
+        width: 100%;
+    }
+
+    .seller-modal {
+        padding: 28px 22px;
+    }
+
+    .seller-modal-actions {
+        flex-direction: column-reverse;
+    }
+
+    .seller-modal-actions button {
+        width: 100%;
+    }
+}

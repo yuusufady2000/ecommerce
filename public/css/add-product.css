@@ -1,0 +1,99 @@
+.product-container {
+    max-width: 750px;
+    margin: 40px auto;
+    padding: 25px;
+}
+
+.progress {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 30px 0;
+}
+
+.progress-step {
+    padding: 12px;
+    background: #eee;
+    border-radius: 6px;
+    flex: 1;
+    text-align: center;
+}
+
+.progress-step.active {
+    background: #176b45;
+    color: white;
+}
+
+.form-step {
+    display: none;
+}
+
+.form-step.active {
+    display: block;
+}
+
+.form-step label {
+    display: block;
+    margin: 18px 0 7px;
+}
+
+.form-step input,
+.form-step select,
+.form-step textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    box-sizing: border-box;
+}
+
+.form-step textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+button {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-top: 20px;
+}
+
+.next-btn,
+.submit-btn {
+    background: #176b45;
+    color: white;
+}
+
+.prev-btn {
+    background: #ddd;
+}
+
+.form-buttons {
+    display: flex;
+    justify-content: space-between;
+}
+
+.additional-section {
+    margin-top: 30px;
+}
+
+#featuresContainer > div {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+#featuresContainer button {
+    background: #ffe5e5;
+    color: #b00020;
+    flex-shrink: 0;
+}
+
+#productPreview {
+    padding: 20px;
+    background: #f7f7f7;
+    border-radius: 8px;
+    overflow-wrap: anywhere;
+}

@@ -1,0 +1,162 @@
+
+<%- include('../includes/head.ejs') %>
+<link rel="stylesheet" href="/css/login.css">
+ <style>
+        .resend-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 5px;
+            margin: 15px 0 25px;
+        }
+
+        .resend-form {
+            display: inline;
+            margin: 0;
+        }
+
+        .resend-link {
+            background: none;
+            border: none;
+            padding: 0;
+            color: #007bff;
+            text-decoration: underline;
+            cursor: pointer;
+            font: inherit;
+        }
+
+        .resend-link:hover {
+            color: #0056b3;
+        }
+
+        .login-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+
+<body>
+    <%- include('../includes/nav.ejs') %>
+
+    <main class="auth-container">
+        <% if (errorMessage) { %>
+            <div class="auth-alert" id="authAlert">
+                <div class="alert-icon">!</div>
+                <div class="alert-content">
+                    <h4>Verification unsuccessful</h4>
+                    <p><%= errorMessage %></p>
+                </div>
+                <button type="button" class="alert-close" onclick="closeAuthAlert()">
+                    &times;
+                </button>
+                <div class="alert-progress"></div>
+            </div>
+        <% } %>
+
+        <% if (successMessage) { %>
+            <div class="auth-alert">
+                <div class="alert-content">
+                    <p><%= successMessage %></p>
+                </div>
+            </div>
+        <% } %>
+
+        <div class="auth-card">
+            <div class="auth-header">
+                <h1>Complete your registration</h1>
+                <p>Click the button to send verification code</p>
+            </div>
+
+            <form class="login-form" action="/otp" method="POST">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+                <div class="form-control">
+                    <button class="btn login-btn" type="submit">
+                        Send Verification Code
+                    </button>
+                </div>
+            </form>
+
+            <div class="resend-container">
+                <span>Didn't receive code?</span>
+
+                <form action="/otp" method="POST" class="resend-form">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <button type="submit" class="resend-link">
+                        Resend code
+                    </button>
+                </form>
+            </div>
+
+            <form class="login-form" id="verifyOtpForm" action="/verify-otp" method="POST">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+                <div class="form-control">
+                    <label for="otp">Verification code</label>
+                    <input
+                        type="text"
+                        name="otp"
+                        id="otp"
+                        placeholder="Enter your 6-digit code"
+                        maxlength="6"
+                        inputmode="numeric"
+                        pattern="[0-9]{6}"
+                        autocomplete="one-time-code"
+                        required
+                    >
+                </div>
+
+                <div class="form-control">
+                    <button class="btn login-btn" type="submit">
+                        Verify Code
+                    </button>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <script>
+        const verifyOtpForm = document.getElementById('verifyOtpForm');
+
+        verifyOtpForm.addEventListener('submit', function (event) {
+            event.preventDefault();
+
+            const formData = new FormData(verifyOtpForm);
+            const csrfToken = formData.get('_csrf');
+            const submitButton = verifyOtpForm.querySelector('button[type="submit"]');
+
+            submitButton.disabled = true;
+            submitButton.textContent = 'Verifying...';
+
+            fetch('/verify-otp', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'x-csrf-token': csrfToken
+                },
+                body: JSON.stringify({
+                    otp: formData.get('otp')
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    window.location.href = data.redirect;
+                    return;
+                }
+
+                alert(data.message);
+                submitButton.disabled = false;
+                submitButton.textContent = 'Verify Code';
+            })
+            .catch(() => {
+                alert('Unable to verify your code. Please try again.');
+                submitButton.disabled = false;
+                submitButton.textContent = 'Verify Code';
+            });
+        });
+    </script>
+
+    <%- include('../includes/end.ejs') %>
+

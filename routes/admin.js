@@ -1,0 +1,126 @@
+
+const express = require('express');
+const router = express.Router();
+const { body } = require('express-validator');
+
+const adminController = require('../controllers/admin');
+
+const isAuth = require('../middleware/auth');
+const isSeller = require('../middleware/becomeSeller');
+const checkBecomeSeller = require('../middleware/check-become');
+const Auth = require('../middleware/admin-auth');
+
+router.post(
+    '/add-product',
+    isAuth,
+    isSeller,
+    adminController.postAddProduct
+);
+
+router.get(
+    '/admin/submittedProduct',
+    Auth.isAdmin,
+    adminController.getProduct
+);
+
+router.get(
+    '/admin/product/:productId',
+    Auth.isAdmin,
+    adminController.getProductDetails
+);
+
+router.get(
+    '/admin/sellerApplication',
+    Auth.isAdmin,
+    adminController.getSellerApplication
+);
+
+router.get(
+    '/admin/sellerApplication/:id',
+    Auth.isAdmin,
+    adminController.getSellerApplicationDetails
+);
+
+router.post(
+    '/admin/sellerApplication/:id/approve',
+    Auth.isAdmin,
+    adminController.postApproveBecomeSeller
+);
+
+router.post(
+    '/admin/sellerApplication/:id/reject',
+   Auth.isAdmin,
+    adminController.postRejectBecomeSeller
+);
+
+router.post(
+    '/become-seller',
+    isAuth,
+    checkBecomeSeller,
+    [
+        body('name')
+            .trim()
+            .notEmpty()
+            .withMessage('Please enter your full name'),
+
+        body('email')
+            .trim()
+            .isEmail()
+            .withMessage('Please enter a valid email')
+            .normalizeEmail(),
+
+        body('phoneNumber')
+            .trim()
+            .customSanitizer(value => {
+                let phone = String(value).replace(/[\s-]/g, '');
+
+                if (phone.startsWith('+234')) {
+                    phone = '0' + phone.slice(4);
+                } else if (phone.startsWith('234')) {
+                    phone = '0' + phone.slice(3);
+                }
+
+                return phone;
+            })
+            .isLength({ min: 11, max: 11 })
+            .withMessage('Phone number must be 11 digits')
+            .bail()
+            .matches(/^0[789][01]\d{8}$/)
+            .withMessage('Enter a valid Nigerian phone number'),
+
+        body('shopName')
+            .trim()
+            .notEmpty()
+            .withMessage('Please enter your shop name'),
+
+        body('category')
+            .trim()
+            .notEmpty()
+            .withMessage('Please select a category'),
+
+        body('address')
+            .trim()
+            .notEmpty()
+            .withMessage('Please enter your address'),
+
+        body('city')
+            .trim()
+            .notEmpty()
+            .withMessage('Please enter your city'),
+
+        body('country')
+            .trim()
+            .notEmpty()
+            .withMessage('Please enter your country')
+    ],
+    adminController.postBecomeSeller
+);
+
+router.get(
+    '/become-seller',
+    isAuth,
+    checkBecomeSeller,
+    adminController.getBecomeSeller
+);
+
+module.exports = router;

@@ -1,0 +1,166 @@
+
+<%- include("../includes/head.ejs") %>
+<link rel="stylesheet" href="/css/dash.css">
+<link rel="stylesheet" href="/css/nav.css">
+</head>
+
+<%- include("../includes/nav.ejs") %>
+
+<main class="marketplace-container">
+
+    <% if (errorMessage) { %>
+        <div class="market-alert">
+            <%= errorMessage %>
+        </div>
+    <% } %>
+
+    <section class="market-hero">
+        <div class="market-hero-content">
+            <span class="market-hero-label">ZEAL MARKETPLACE</span>
+
+            <h1>
+                Find what you need.<br>
+                <span>Sell what you love.</span>
+            </h1>
+
+            <p>
+                Discover products from sellers in the Zeal community.
+            </p>
+
+            <a href="/become-seller" class="market-hero-button">
+                Become a Seller
+                <span>→</span>
+            </a>
+        </div>
+
+        <div class="market-hero-decoration">
+            <div class="market-hero-circle">
+                <strong>ZEAL</strong>
+                <small>MARKETPLACE</small>
+            </div>
+        </div>
+    </section>
+
+    <section class="market-products-section" id="market-products">
+
+        <div class="market-products-heading">
+            <div>
+                <span class="market-section-label">DISCOVER</span>
+                <h2>Latest Products</h2>
+                <p>Explore products recently added to the marketplace.</p>
+            </div>
+
+            <span class="market-products-count">
+                <%= prods.length %> products
+            </span>
+        </div>
+
+        <% if (prods.length > 0) { %>
+
+            <div class="market-products-grid">
+
+                <% prods.forEach(product => { %>
+
+                    <article class="market-product-card">
+
+                        <div class="market-product-image">
+
+                            <% if (product.imageUrl) { %>
+
+                                <img
+                                    src="<%= product.imageUrl %>"
+                                    alt="<%= product.title %>"
+                                >
+
+                            <% } else { %>
+
+                                <div class="market-image-placeholder">
+                                    <strong>ZEAL</strong>
+                                    <span>PRODUCT</span>
+                                </div>
+
+                            <% } %>
+
+                            <% if (product.condition) { %>
+                                <span class="market-condition-badge">
+                                    <%= product.condition === 'brand-new'
+                                        ? 'Brand New'
+                                        : 'Used' %>
+                                </span>
+                            <% } %>
+
+                        </div>
+
+                        <div class="market-product-info">
+
+                            <span class="market-product-category">
+                                <%= product.category || 'General' %>
+
+                                <% if (product.subcategory) { %>
+                                    / <%= product.subcategory %>
+                                <% } %>
+                            </span>
+
+                            <h3>
+                                <%= product.title %>
+                            </h3>
+
+                            <div class="market-product-price">
+                                ₦<%= Number(product.price).toLocaleString('en-NG') %>
+
+                                <% if (product.isNegotiable) { %>
+                                    <span>Negotiable</span>
+                                <% } %>
+                            </div>
+
+                            <div class="market-product-seller">
+
+                                <span class="market-seller-avatar">
+                                    <%= product.userId && product.userId.name
+                                        ? product.userId.name.charAt(0).toUpperCase()
+                                        : 'S' %>
+                                </span>
+
+                                <div>
+                                    <small>Seller</small>
+
+                                    <strong>
+                                        <%= product.userId
+                                            ? product.userId.name
+                                            : 'Zeal Seller' %>
+                                    </strong>
+                                </div>
+
+                            </div>
+
+                            <a
+                                href="/products/<%= product._id %>"
+                                class="market-product-button"
+                            >
+                                View Details
+                                <span>→</span>
+                            </a>
+
+                        </div>
+
+                    </article>
+
+                <% }) %>
+
+            </div>
+
+        <% } else { %>
+
+            <div class="market-empty-products">
+                <div class="market-empty-icon">⌕</div>
+                <h3>No products available yet</h3>
+                <p>Products will appear here when sellers add them.</p>
+            </div>
+
+        <% } %>
+
+    </section>
+
+</main>
+
+<%- include("../includes/end.ejs") %>

@@ -1,0 +1,128 @@
+
+<%- include('../includes/head.ejs') %>
+<link rel="stylesheet" href="/css/seller.css">
+</head>
+
+<body class="seller-admin-body">
+
+    <main class="seller-admin-container">
+
+        <header class="seller-list-header">
+            <div>
+                <a href="/admin/dashboard" class="seller-back-link">
+                    &larr; Admin Dashboard
+                </a>
+
+                <h1>Seller Applications</h1>
+                <p>Review applications submitted by users who want to become sellers.</p>
+            </div>
+
+            <span class="seller-total">
+                <%= users.length %> Pending
+            </span>
+        </header>
+
+        <section class="seller-list-card">
+
+            <div class="seller-list-card-header">
+                <h2>Pending Applications</h2>
+                <p>Click Detail to view the complete application.</p>
+            </div>
+
+            <% if (users && users.length > 0) { %>
+
+                <div class="seller-table-wrapper">
+                    <table class="seller-table">
+                        <thead>
+                            <tr>
+                                <th>Seller</th>
+                                <th>Shop Name</th>
+                                <th>Email</th>
+                                <th>Phone Number</th>
+                                <th>Category</th>
+                                <th>Status</th>
+                                <th>Details</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <% users.forEach(user => { %>
+
+                                <tr>
+                                    <td>
+                                        <div class="seller-table-name">
+                                            <div class="seller-table-avatar">
+                                                <%= user.sellerApplication && user.sellerApplication.name
+                                                    ? user.sellerApplication.name.charAt(0).toUpperCase()
+                                                    : 'S' %>
+                                            </div>
+
+                                            <span>
+                                                <%= user.sellerApplication && user.sellerApplication.name
+                                                    ? user.sellerApplication.name
+                                                    : 'Name not provided' %>
+                                            </span>
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <%= user.sellerApplication && user.sellerApplication.shopName
+                                            ? user.sellerApplication.shopName
+                                            : 'Not provided' %>
+                                    </td>
+
+                                    <td>
+                                        <%= user.sellerApplication && user.sellerApplication.email
+                                            ? user.sellerApplication.email
+                                            : 'Not provided' %>
+                                    </td>
+
+                                    <td>
+                                        <%= user.sellerApplication && user.sellerApplication.phoneNumber
+                                            ? user.sellerApplication.phoneNumber
+                                            : 'Not provided' %>
+                                    </td>
+
+                                    <td>
+                                        <%= user.sellerApplication && user.sellerApplication.category
+                                            ? user.sellerApplication.category
+                                            : 'Not provided' %>
+                                    </td>
+
+                                    <td>
+                                        <span class="seller-status pending">
+                                            <%= user.sellerStatus || 'pending' %>
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <a
+                                            href="/admin/sellerApplication/<%= user._id %>"
+                                            class="seller-detail-btn"
+                                        >
+                                            Detail
+                                        </a>
+                                    </td>
+                                </tr>
+
+                            <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+
+            <% } else { %>
+
+                <div class="seller-empty-state">
+                    <div class="seller-empty-icon">◷</div>
+                    <h3>No pending applications</h3>
+                    <p>There are currently no seller applications waiting for approval.</p>
+                </div>
+
+            <% } %>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

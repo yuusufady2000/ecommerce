@@ -1,0 +1,167 @@
+ <%- include('../includes/head.ejs') %>
+<link rel="stylesheet" href="/css/admin.css">
+<link rel="stylesheet" href="/css/product-details.css">
+</head>
+
+<body>
+
+    <main class="product-details-container">
+
+        <div class="details-header">
+            <div>
+                <h1>Product Details</h1>
+                <p>Review seller information and submitted product information.</p>
+            </div>
+
+            <a href="/admin/submittedProduct" class="back-button">Back to Products</a>
+        </div>
+
+        <section class="details-section">
+            <div class="section-heading">
+                <div>
+                    <span class="section-number">01</span>
+                    <h2>User Information</h2>
+                </div>
+                <p>Information retrieved from the registered user account.</p>
+            </div>
+
+            <div class="details-grid">
+                <div class="detail-item">
+                    <span>Seller Name</span>
+                    <strong><%= seller ? seller.name : 'Not available' %></strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Seller Email</span>
+                    <strong><%= seller ? seller.email : 'Not available' %></strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Registered Phone Number</span>
+                    <strong><%= seller && seller.phoneNumber ? seller.phoneNumber : 'Not available' %></strong>
+                </div>
+            </div>
+        </section>
+
+        <section class="details-section">
+            <div class="section-heading">
+                <div>
+                    <span class="section-number">02</span>
+                    <h2>Submitted Product Information</h2>
+                </div>
+                <p>Information submitted by the seller through the product form.</p>
+            </div>
+
+            <div class="details-grid">
+                <div class="detail-item">
+                    <span>Product ID</span>
+                    <strong><%= product._id %></strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Product Title</span>
+                    <strong><%= product.title %></strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Price</span>
+                    <strong>₦<%= Number(product.price).toLocaleString() %></strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Category</span>
+                    <strong><%= product.category || 'Not provided' %></strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Subcategory</span>
+                    <strong><%= product.subcategory || 'Not provided' %></strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Condition</span>
+                    <strong><%= product.condition || 'Not provided' %></strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Negotiable</span>
+                    <strong><%= product.isNegotiable ? 'Yes' : 'No' %></strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Product Status</span>
+                    <strong class="product-status <%= product.status || 'pending' %>">
+                        <%= product.status || 'pending' %>
+                    </strong>
+                </div>
+            </div>
+
+            <div class="detail-item full-width">
+                <span>Product Description</span>
+                <p class="description-text"><%= product.description || 'Not provided' %></p>
+            </div>
+
+            <div class="detail-item full-width">
+                <span>Seller-Provided Phone Number</span>
+                <strong><%= product.phoneNumber || 'Not provided' %></strong>
+            </div>
+
+            <div class="phone-comparison">
+                <h3>Phone Number Comparison</h3>
+
+                <div class="comparison-grid">
+                    <div>
+                        <span>Registered Phone Number</span>
+                        <strong><%= seller && seller.phoneNumber ? seller.phoneNumber : 'Not available' %></strong>
+                    </div>
+
+                    <div>
+                        <span>Submitted Phone Number</span>
+                        <strong><%= product.phoneNumber || 'Not provided' %></strong>
+                    </div>
+                </div>
+
+                <% if (seller && seller.phoneNumber && product.phoneNumber) { %>
+                    <div class="comparison-result <%= String(seller.phoneNumber).trim() === String(product.phoneNumber).trim() ? 'match' : 'different' %>">
+                        <%= String(seller.phoneNumber).trim() === String(product.phoneNumber).trim() ? 'Phone numbers match' : 'Phone numbers do not match' %>
+                    </div>
+                <% } %>
+            </div>
+
+           <%
+    const attributes = product.attributes instanceof Map
+        ? Array.from(product.attributes.entries())
+        : Object.entries(product.attributes || {});
+%>
+
+<% if (attributes.length > 0) { %>
+    <div class="additional-section">
+        <h3>Product Attributes</h3>
+
+        <div class="details-grid">
+            <% attributes.forEach(([key, value]) => { %>
+                <div class="detail-item">
+                    <span><%= key.replace(/([A-Z])/g, ' $1') %></span>
+                    <strong><%= value || 'Not provided' %></strong>
+                </div>
+            <% }) %>
+        </div>
+    </div>
+<% } else { %>
+    <div class="additional-section">
+        <h3>Product Attributes</h3>
+        <p>No additional attributes were submitted.</p>
+    </div>
+<% } %>j
+        </section>
+
+        <div class="review-actions">
+            <button type="button" class="approve-button">Approve Product</button>
+            <button type="button" class="reject-button">Reject Product</button>
+        </div>
+
+    </main>
+
+    <%- include('../includes/end.ejs') %>
+</body>
+</html>

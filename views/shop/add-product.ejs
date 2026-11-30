@@ -1,0 +1,426 @@
+
+<%- include('../includes/head.ejs') %>
+<link rel="stylesheet" href="/css/add-product.css">
+</head>
+
+<body>
+
+    <main class="product-container">
+
+        <h2>Post an Advert</h2>
+        <p>Provide details about the product you want to sell.</p>
+
+        <div class="progress">
+            <div class="progress-step active">1. Information</div>
+            <div class="progress-step">2. Details</div>
+            <div class="progress-step">3. Preview</div>
+        </div>
+
+        <form action="/add-product" method="POST" id="productForm">
+
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+            <section class="form-step active">
+
+                <h3>Product Information</h3>
+
+                <label for="title">Product Title</label>
+                <input type="text" name="title" id="title" maxlength="120" required>
+
+                <label for="description">Description</label>
+                <textarea name="description" id="description" rows="5" required></textarea>
+
+                <label for="price">Price (₦)</label>
+                <input type="number" name="price" id="price" min="1" step="0.01" required>
+
+                <label for="category">Category</label>
+                <select name="category" id="category" required>
+                    <option value="">Select category</option>
+                    <option value="Vehicles">Vehicles</option>
+                    <option value="Property">Property</option>
+                    <option value="Phones & Tablets">Phones & Tablets</option>
+                    <option value="Electronics">Electronics</option>
+                    <option value="Home/Furniture/Appliances">Home/Furniture/Appliances</option>
+                    <option value="Repair/Construction">Repair/Construction</option>
+                    <option value="Commercial Equipment/Tools">Commercial Equipment/Tools</option>
+                    <option value="Leisure">Leisure</option>
+                    <option value="Babies/Kids">Babies/Kids</option>
+                    <option value="Food/Agriculture/Farming">Food/Agriculture/Farming</option>
+                    <option value="Animals/Pets">Animals/Pets</option>
+                </select>
+
+                <label for="subcategory">Subcategory</label>
+                <select name="subcategory" id="subcategory" required disabled>
+                    <option value="">Select subcategory</option>
+                </select>
+
+                <label for="condition">Condition</label>
+                <select name="condition" id="condition" required>
+                    <option value="">Select condition</option>
+                    <option value="brand-new">Brand new</option>
+                    <option value="used">Used</option>
+                </select>
+
+                <label for="phoneNumber">Phonenumber</label>
+                <input type="tel" name="phoneNumber" id="">
+
+                <label for="isNegotiable">Is the price negotiable?</label>
+                <select name="isNegotiable" id="isNegotiable">
+                    <option value="false">No</option>
+                    <option value="true">Yes</option>
+                </select>
+
+                <button type="button" class="next-btn">Next</button>
+
+            </section>
+
+            <section class="form-step">
+
+                <h3>Product Details</h3>
+
+                <p>Provide the details that describe your selected product.</p>
+
+                <div id="dynamicFields"></div>
+
+                <div class="additional-section">
+
+                    <h4>Additional Features</h4>
+                    <p>Add other features that describe your product.</p>
+
+                    <div id="featuresContainer"></div>
+
+                    <button type="button" id="addFeature">Add Feature</button>
+
+                </div>
+
+                <div class="form-buttons">
+                    <button type="button" class="prev-btn">Back</button>
+                    <button type="button" class="next-btn">Next</button>
+                </div>
+
+            </section>
+
+            <section class="form-step">
+
+                <h3>Preview Your Product</h3>
+
+                <div id="productPreview"></div>
+
+                <div class="form-buttons">
+                    <button type="button" class="prev-btn">Back</button>
+                    <button type="submit" class="submit-btn">Submit Product</button>
+                </div>
+
+            </section>
+
+        </form>
+
+    </main>
+
+    <script>
+
+        const categories = {
+
+            "Vehicles": {
+                "Cars": ["Brand", "Model", "Year", "Mileage", "Transmission", "Fuel Type", "Color"],
+                "Trucks": ["Brand", "Model", "Year", "Mileage", "Transmission"],
+                "Motorcycles": ["Brand", "Model", "Year", "Engine Capacity", "Color"],
+                "Bicycles": ["Brand", "Type", "Color"]
+            },
+
+            "Property": {
+                "Houses": ["Property Type", "Bedrooms", "Bathrooms", "Furnishing"],
+                "Apartments": ["Bedrooms", "Bathrooms", "Furnishing"],
+                "Land": ["Land Size", "Property Title", "Plot Type"]
+            },
+
+            "Phones & Tablets": {
+                "Mobile Phones": ["Brand", "Model", "Storage", "RAM", "Color"],
+                "Tablets": ["Brand", "Model", "Storage", "RAM", "Screen Size"],
+                "Accessories": ["Brand", "Accessory Type"]
+            },
+
+            "Electronics": {
+                "Televisions": ["Brand", "Screen Size", "Display Type"],
+                "Laptops": ["Brand", "Model", "Processor", "RAM", "Storage"],
+                "Cameras": ["Brand", "Model", "Camera Type"],
+                "Audio Equipment": ["Brand", "Type", "Connectivity"]
+            },
+
+            "Home/Furniture/Appliances": {
+                "Furniture": ["Furniture Type", "Material", "Color"],
+                "Home Appliances": ["Brand", "Appliance Type", "Model"],
+                "Kitchen Appliances": ["Brand", "Appliance Type"]
+            },
+
+            "Repair/Construction": {
+                "Building Materials": ["Material Type", "Brand"],
+                "Plumbing": ["Product Type", "Material"],
+                "Electrical": ["Product Type", "Brand"]
+            },
+
+            "Commercial Equipment/Tools": {
+                "Industrial Equipment": ["Brand", "Equipment Type", "Model"],
+                "Tools": ["Tool Type", "Brand"],
+                "Office Equipment": ["Equipment Type", "Brand"]
+            },
+
+            "Leisure": {
+                "Sports Equipment": ["Sport Type", "Brand"],
+                "Musical Instruments": ["Instrument Type", "Brand"],
+                "Games": ["Game Type", "Brand"]
+            },
+
+            "Babies/Kids": {
+                "Baby Clothing": ["Age Range", "Clothing Type"],
+                "Toys": ["Toy Type", "Age Range"],
+                "Baby Equipment": ["Equipment Type", "Brand"]
+            },
+
+            "Food/Agriculture/Farming": {
+                "Farm Produce": ["Produce Type", "Quantity"],
+                "Livestock Feed": ["Feed Type", "Quantity"],
+                "Farm Equipment": ["Equipment Type", "Brand"]
+            },
+
+            "Animals/Pets": {
+                "Dogs": ["Breed", "Age"],
+                "Cats": ["Breed", "Age"],
+                "Birds": ["Bird Type", "Age"],
+                "Other Pets": ["Animal Type", "Age"]
+            }
+
+        };
+
+        const categoryInput = document.getElementById('category');
+        const subcategoryInput = document.getElementById('subcategory');
+        const dynamicFields = document.getElementById('dynamicFields');
+
+        categoryInput.addEventListener('change', () => {
+
+            subcategoryInput.innerHTML = '<option value="">Select subcategory</option>';
+            subcategoryInput.disabled = true;
+            dynamicFields.innerHTML = '';
+
+            const selected = categories[categoryInput.value];
+
+            if (!selected) return;
+
+            Object.keys(selected).forEach(subcategory => {
+
+                const option = document.createElement('option');
+
+                option.value = subcategory;
+                option.textContent = subcategory;
+
+                subcategoryInput.appendChild(option);
+
+            });
+
+            subcategoryInput.disabled = false;
+
+        });
+
+        subcategoryInput.addEventListener('change', () => {
+
+            dynamicFields.innerHTML = '';
+
+            const fields = categories[categoryInput.value]?.[subcategoryInput.value] || [];
+
+            fields.forEach(field => {
+
+                const wrapper = document.createElement('div');
+                const label = document.createElement('label');
+                const input = document.createElement('input');
+
+                const name = field.toLowerCase().replace(/[^a-z0-9]+/g, '_');
+
+                label.textContent = field;
+                label.htmlFor = `attribute_${name}`;
+
+                input.type = 'text';
+                input.name = `attributes[${name}]`;
+                input.id = `attribute_${name}`;
+                input.required = true;
+
+                wrapper.append(label, input);
+                dynamicFields.appendChild(wrapper);
+
+            });
+
+        });
+
+        document.getElementById('addFeature').addEventListener('click', () => {
+
+            const wrapper = document.createElement('div');
+            const input = document.createElement('input');
+            const remove = document.createElement('button');
+
+            input.type = 'text';
+            input.name = 'additionalFeatures[]';
+            input.placeholder = 'e.g. Sunroof';
+
+            remove.type = 'button';
+            remove.textContent = 'Remove';
+
+            remove.addEventListener('click', () => {
+                wrapper.remove();
+            });
+
+            wrapper.append(input, remove);
+
+            document.getElementById('featuresContainer').appendChild(wrapper);
+
+        });
+
+        let currentStep = 0;
+
+        const form = document.getElementById('productForm');
+        const steps = document.querySelectorAll('.form-step');
+        const progressSteps = document.querySelectorAll('.progress-step');
+
+        function showStep(index) {
+
+            steps.forEach((step, i) => {
+                step.classList.toggle('active', i === index);
+            });
+
+            progressSteps.forEach((step, i) => {
+                step.classList.toggle('active', i <= index);
+            });
+
+            currentStep = index;
+
+            if (index === 2) {
+                createPreview();
+            }
+
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+
+        }
+
+        function validateStep() {
+
+            const inputs = steps[currentStep].querySelectorAll('input, select, textarea');
+
+            for (const input of inputs) {
+
+                if (!input.checkValidity()) {
+                    input.reportValidity();
+                    return false;
+                }
+
+            }
+
+            return true;
+
+        }
+
+        document.querySelectorAll('.next-btn').forEach(button => {
+
+            button.addEventListener('click', () => {
+
+                if (!validateStep()) return;
+
+                showStep(currentStep + 1);
+
+            });
+
+        });
+
+        document.querySelectorAll('.prev-btn').forEach(button => {
+
+            button.addEventListener('click', () => {
+                showStep(currentStep - 1);
+            });
+
+        });
+
+        function escapeHTML(value) {
+
+            return String(value).replace(/[&<>"']/g, char => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            })[char]);
+
+        }
+
+        function createPreview() {
+
+            const formData = new FormData(form);
+            const preview = document.getElementById('productPreview');
+
+            let html = `
+                <h3>${escapeHTML(formData.get('title'))}</h3>
+
+                <p>${escapeHTML(formData.get('description'))}</p>
+
+                <h3>₦${Number(formData.get('price')).toLocaleString('en-NG')}</h3>
+
+                <p><strong>Category:</strong> ${escapeHTML(formData.get('category'))}</p>
+
+                <p><strong>Subcategory:</strong> ${escapeHTML(formData.get('subcategory'))}</p>
+
+                <p><strong>Condition:</strong> ${escapeHTML(formData.get('condition'))}</p>
+
+                <p><strong>Negotiable:</strong> ${formData.get('isNegotiable') === 'true' ? 'Yes' : 'No'}</p>
+
+                <h4>Product Attributes</h4>
+            `;
+
+            for (const [key, value] of formData.entries()) {
+
+                if (key.startsWith('attributes[')) {
+
+                    const field = key.slice(11, -1);
+
+                    html += `
+                        <p>
+                            <strong>${escapeHTML(field.replace(/_/g, ' '))}:</strong>
+                            ${escapeHTML(value)}
+                        </p>
+                    `;
+
+                }
+
+            }
+
+            const features = formData.getAll('additionalFeatures[]')
+                .filter(value => value.trim());
+
+            if (features.length > 0) {
+
+                html += '<h4>Additional Features</h4><ul>';
+
+                features.forEach(feature => {
+                    html += `<li>${escapeHTML(feature)}</li>`;
+                });
+
+                html += '</ul>';
+
+            }
+
+            preview.innerHTML = html;
+
+        }
+
+        form.addEventListener('submit', event => {
+
+            if (currentStep !== 2) {
+                event.preventDefault();
+            }
+
+        });
+
+    </script>
+
+    <%- include('../includes/end.ejs') %>
+
+</body>
+</html>

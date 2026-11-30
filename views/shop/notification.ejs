@@ -1,0 +1,99 @@
+
+<%- include("../includes/head.ejs") %>
+<link rel="stylesheet" href="/css/notification.css">
+</head>
+
+<body class="notification-page">
+
+    <main class="notification-container">
+
+        <div class="notification-header">
+            <div>
+                <h1>Notifications</h1>
+                <p>Stay updated with what's happening on your account.</p>
+            </div>
+
+            <% if (notifications && notifications.length > 0) { %>
+                <span class="notification-count">
+                    <%= notifications.filter(notification => !notification.isRead).length %>
+                    unread
+                </span>
+            <% } %>
+        </div>
+
+        <section class="notification-list">
+
+            <% if (notifications && notifications.length > 0) { %>
+
+                <% notifications.forEach(notification => { %>
+
+                    <a
+                        href="<%= notification.link || '/notification' %>"
+                        class="notification-item <%= notification.isRead ? 'read' : 'unread' %>"
+                    >
+
+                        <div class="notification-icon">
+                            <span>
+                                <%= notification.type === 'success' ? '✓' :
+                                    notification.type === 'warning' ? '!' : '🔔' %>
+                            </span>
+                        </div>
+
+                        <div class="notification-content">
+
+                            <div class="notification-title-row">
+                                <h3>
+                                    <%= notification.title || 'Notification' %>
+                                </h3>
+
+                                <% if (!notification.isRead) { %>
+                                    <span class="unread-dot"></span>
+                                <% } %>
+                            </div>
+
+                            <p>
+                                <%= notification.message %>
+                            </p>
+
+                            <span class="notification-date">
+                                <%= notification.createdAt
+                                    ? new Date(notification.createdAt).toLocaleString()
+                                    : 'Recently' %>
+                            </span>
+
+                        </div>
+
+                        <span class="notification-arrow">›</span>
+
+                    </a>
+
+                <% }) %>
+
+            <% } else { %>
+
+                <div class="notification-empty">
+
+                    <div class="empty-icon">🔔</div>
+
+                    <h2>No notifications yet</h2>
+
+                    <p>
+                        When there is an update about your account,
+                        seller application, or products, it will appear here.
+                    </p>
+
+                    <a href="/shop" class="notification-shop-btn">
+                        Explore the shop
+                    </a>
+
+                </div>
+
+            <% } %>
+
+        </section>
+
+    </main>
+
+</body>
+
+<%- include("../includes/end.ejs") %>
