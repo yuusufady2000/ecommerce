@@ -142,8 +142,8 @@ app.use(shopRoutes);
 app.use(adminAuth);
 app.use(adminRoutes);
 
-app.get("/", (req, res) => {
-    res.redirect("/signup");
+app.get("/index", (req, res) => {
+    res.redirect("/index");
 });
 
 mongoose.connect(MONGODB_URL)
