@@ -980,32 +980,36 @@ exports.postBecomeSeller = (req, res, next) => {
         .catch(err => next(err));
 };
 
+
 exports.postAddProduct = (req, res, next) => {
     if (!req.user || req.user.sellerStatus !== 'approved') {
         req.flash('error', 'You must be an approved seller to post products.');
-        return res.redirect('/');
+        return res.redirect('/add-product');
     }
 
-    const title = req.body.title;
+    const title = String(req.body.title || '').trim();
     const price = Number(req.body.price);
-    const description = req.body.description;
-    const phoneNumber = req.body.phoneNumber;
-    const category = req.body.category;
-    const subcategory = req.body.subcategory;
-    const condition = req.body.condition;
+    const description = String(req.body.description || '').trim();
+    const phoneNumber = String(req.body.phoneNumber || '').trim();
+    const category = String(req.body.category || '').trim();
+    const subcategory = String(req.body.subcategory || '').trim();
+    const condition = String(req.body.condition || '').trim();
     const isNegotiable = req.body.isNegotiable === 'on';
 
     let attributes = req.body.attributes || {};
     let additionalFeatures = req.body.additionalFeatures || [];
 
+    // Validate attributes
     if (
         typeof attributes !== 'object' ||
         attributes === null ||
         Array.isArray(attributes)
     ) {
+        req.flash('error', 'Invalid product attributes. Please check the form.');
         return res.redirect('/add-product');
     }
 
+    // Convert additional features into an array
     if (!Array.isArray(additionalFeatures)) {
         additionalFeatures = [additionalFeatures];
     }
@@ -1014,6 +1018,7 @@ exports.postAddProduct = (req, res, next) => {
         .map(feature => String(feature).trim())
         .filter(feature => feature.length > 0);
 
+    // Validate required fields
     if (
         !title ||
         !description ||
@@ -1024,14 +1029,20 @@ exports.postAddProduct = (req, res, next) => {
         !Number.isFinite(price) ||
         price <= 0
     ) {
+        req.flash(
+            'error',
+            'Please complete all required fields and enter a valid price.'
+        );
+
         return res.redirect('/add-product');
     }
 
+    // Clean product attributes
     const cleanedAttributes = new Map();
 
     Object.entries(attributes).forEach(([key, value]) => {
         const cleanKey = String(key).trim();
-        const cleanValue = String(value).trim();
+        const cleanValue = String(value || '').trim();
 
         if (cleanKey && cleanValue) {
             cleanedAttributes.set(cleanKey, cleanValue);
@@ -1039,25 +1050,36 @@ exports.postAddProduct = (req, res, next) => {
     });
 
     const product = new Product({
-        title: title.trim(),
+        title,
         price,
-        description: description.trim(),
-        phoneNumber: phoneNumber.trim(),
-        category: category.trim(),
-        subcategory: subcategory.trim(),
+        description,
+        phoneNumber,
+        category,
+        subcategory,
         condition,
         isNegotiable,
-
         attributes: cleanedAttributes,
         additionalFeatures,
-
         userId: req.user._id
     });
 
     product.save()
         .then(() => {
-            req.flash('success', 'Your product has been posted successfully.');
-            res.redirect('/');
+            req.flash(
+                'success',
+                'Your product has been posted successfully!'
+            );
+
+            return res.redirect('/add-product');
         })
-        .catch(err => next(err));
+        .catch(err => {
+            console.error('Product creation failed:', err);
+
+            req.flash(
+                'error',
+                'We could not publish your product. Please try again.'
+            );
+
+            return res.redirect('/add-product');
+        });
 };
