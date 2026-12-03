@@ -1,58 +1,151 @@
 
-<div>
-    <header>
-        <button>Menu</button>
-        <nav>
-          <ul>
-    <li><a href="/">Shop</a></li>
-    <li><a href="/products">Products</a></li>
+<div class="navbar-wrapper">
+    <header class="main-header">
 
-    <% if (isAuthenticated) { %>
+        <!-- Mobile menu button -->
+        <button
+            type="button"
+            class="menu-toggle"
+            aria-label="Open navigation menu"
+            aria-expanded="false"
+        >
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
 
-        <% if (isSeller) { %>
-            <li><a href="/add-product">Add Product</a></li>
-            <li><a href="/my-product">My Products</a></li>
-        <% } else if (sellerStatus === 'pending') { %>
-        <% } else if (sellerStatus === 'rejected') { %>
-            <li><a href="/edit-seller">Edit Seller Application</a></li>
-        <% } else { %>
-            <li><a href="/become-seller">Become a Seller</a></li>
-        <% } %>
-        <li>
-           <a href="/order"> Orders </a>
-        </li>
-        <li class="nav-right">
-            <a href="/profile">Account</a>
-        </li>
+        <!-- Navigation -->
+        <nav class="main-nav">
+            <ul class="nav-list">
 
-        <li>
-            <a href="/notification">&#128276;</a>
-        </li>
+                <!-- Shop dropdown -->
+                <li class="nav-dropdown">
+                    <details>
+                        <summary>Shop <span class="dropdown-arrow">⌄</span></summary>
+                        <ul class="dropdown-menu">
+                            <li><a href="/">Home</a></li>
+                            <li><a href="/products">All Products</a></li>
+                        </ul>
+                    </details>
+                </li>
 
-        <li class="logout-item">
-            <form action="/logout" method="POST">
-                <input
-                    type="hidden"
-                    name="_csrf"
-                    value="<%= csrfToken %>"
-                >
+                <% if (isAuthenticated) { %>
 
-                <button type="submit">Logout</button>
-            </form>
-        </li>
+                    <!-- Seller dropdown -->
+                    <% if (isSeller || sellerStatus === 'rejected' || !sellerStatus) { %>
+                        <li class="nav-dropdown">
+                            <details>
+                                <summary>
+                                    Seller
+                                    <span class="dropdown-arrow">⌄</span>
+                                </summary>
 
-    <% } else { %>
+                                <ul class="dropdown-menu">
+                                    <% if (isSeller) { %>
+                                        <li><a href="/add-product">Add Product</a></li>
+                                        <li><a href="/my-product">My Products</a></li>
+                                    <% } else if (sellerStatus === 'rejected') { %>
+                                        <li><a href="/edit-seller">Edit Seller Application</a></li>
+                                    <% } else { %>
+                                        <li><a href="/become-seller">Become a Seller</a></li>
+                                    <% } %>
+                                </ul>
+                            </details>
+                        </li>
+                    <% } %>
 
-        <li class="nav-right">
-            <a href="/login">Sign in</a>
-        </li>
+                    <!-- Account dropdown -->
+                    <li class="nav-dropdown account-dropdown">
+                        <details>
+                            <summary>
+                                My Account
+                                <span class="dropdown-arrow">⌄</span>
+                            </summary>
 
-        <li>
-            <a href="/signup">Sign up</a>
-        </li>
+                            <ul class="dropdown-menu">
+                                <li><a href="/profile">Account Profile</a></li>
+                                <li><a href="/order">My Orders</a></li>
+                                <li><a href="/notification">Notifications &#128276;</a></li>
 
-    <% } %>
-</ul>
+                                <li class="dropdown-divider"></li>
+
+                                <li class="dropdown-logout">
+                                    <form action="/logout" method="POST">
+                                        <input
+                                            type="hidden"
+                                            name="_csrf"
+                                            value="<%= csrfToken %>"
+                                        >
+                                        <button type="submit">Logout</button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </details>
+                    </li>
+
+                <% } else { %>
+
+                    <!-- Guest links -->
+                    <li class="nav-auth">
+                        <a href="/login">Sign in</a>
+                    </li>
+
+                    <li class="nav-auth signup-link">
+                        <a href="/signup">Sign up</a>
+                    </li>
+
+                <% } %>
+
+            </ul>
         </nav>
     </header>
 </div>
+
+<script>
+const menuToggle = document.querySelector('.menu-toggle');
+const mainNav = document.querySelector('.main-nav');
+
+// Open and close mobile navigation
+if (menuToggle && mainNav) {
+    menuToggle.addEventListener('click', function () {
+        const isOpen = mainNav.classList.toggle('active');
+
+        menuToggle.classList.toggle('active', isOpen);
+        menuToggle.setAttribute('aria-expanded', isOpen);
+    });
+
+    // Close menu after selecting a link
+    mainNav.querySelectorAll('a').forEach(link => {
+        link.addEventListener('click', function () {
+            mainNav.classList.remove('active');
+            menuToggle.classList.remove('active');
+            menuToggle.setAttribute('aria-expanded', 'false');
+        });
+    });
+
+    // Close menu when clicking outside
+    document.addEventListener('click', function (event) {
+        if (
+            !mainNav.contains(event.target) &&
+            !menuToggle.contains(event.target)
+        ) {
+            mainNav.classList.remove('active');
+            menuToggle.classList.remove('active');
+            menuToggle.setAttribute('aria-expanded', 'false');
+        }
+    });
+
+    // Close menu with Escape
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') {
+            mainNav.classList.remove('active');
+            menuToggle.classList.remove('active');
+            menuToggle.setAttribute('aria-expanded', 'false');
+
+            mainNav.querySelectorAll('details[open]').forEach(dropdown => {
+                dropdown.removeAttribute('open');
+            });
+        }
+    });
+}
+</script>
