@@ -28,6 +28,10 @@ exports.getAddProduct = (req,res,next) => {
     res.render('shop/add-product', {
           pageTitle: 'Add Products',
           path: '/add-product',
+           successMessage: req.flash('success')[0] || null,
+        errorMessage: req.flash('error')[0] || null,
+
+        errors: []
     })
 }
 

@@ -1,21 +1,28 @@
-
 <%- include('../includes/head.ejs') %>
 <link rel="stylesheet" href="/css/add-product.css">
 </head>
 
 <body>
 
+<%
+    const hasSuccess = typeof successMessage !== 'undefined' && !!successMessage;
+    const hasError = typeof errorMessage !== 'undefined' && !!errorMessage;
+    const validationErrors = typeof errors !== 'undefined' && Array.isArray(errors) ? errors : [];
+    const hasValidationErrors = validationErrors.length > 0;
+    const showErrorModal = hasError || hasValidationErrors;
+%>
+
 <main class="product-container">
 
-    <!-- Page heading -->
+    <a href="/" class="back-home">&larr; Back to home</a>
+
     <div class="product-heading">
         <span class="product-label">SELLER CENTRE</span>
         <h1>Post a Product</h1>
         <p>Provide accurate information about the product you want to sell.</p>
     </div>
 
-    <!-- Server error message -->
-    <% if (typeof errorMessage !== 'undefined' && errorMessage) { %>
+    <% if (hasError) { %>
         <div class="form-alert error-alert" role="alert">
             <span class="alert-icon">&#9888;</span>
             <div>
@@ -25,14 +32,13 @@
         </div>
     <% } %>
 
-    <!-- Validation errors -->
-    <% if (typeof errors !== 'undefined' && errors && errors.length > 0) { %>
+    <% if (hasValidationErrors) { %>
         <div class="form-alert error-alert" role="alert">
             <span class="alert-icon">&#9888;</span>
             <div>
                 <strong>Please correct the following errors</strong>
                 <ul>
-                    <% errors.forEach(error => { %>
+                    <% validationErrors.forEach(error => { %>
                         <li><%= error.msg || error.message || error %></li>
                     <% }) %>
                 </ul>
@@ -40,8 +46,8 @@
         </div>
     <% } %>
 
-    <!-- Progress -->
     <div class="progress-wrapper">
+
         <div class="progress-heading">
             <span id="stepCounter">Step 1 of 3</span>
             <span id="stepPercentage">33% completed</span>
@@ -67,15 +73,14 @@
                 <span class="step-name">Preview</span>
             </div>
         </div>
+
     </div>
 
     <form action="/add-product" method="POST" id="productForm" novalidate>
 
         <input type="hidden" name="_csrf" value="<%= csrfToken %>">
 
-        <!-- =====================================
-             STEP 1: PRODUCT INFORMATION
-        ====================================== -->
+        <!-- STEP 1: PRODUCT INFORMATION -->
 
         <section class="form-step active">
 
@@ -180,12 +185,13 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="phoneNumber">Contact Phone Number</label>
+                    <label for="phoneNumber">Contact Phone Number <span>*</span></label>
                     <input
                         type="tel"
                         name="phoneNumber"
                         id="phoneNumber"
                         placeholder="e.g. 08012345678"
+                        required
                     >
                     <small class="field-hint">Enter the phone number buyers can use to contact you.</small>
                     <small class="field-error"></small>
@@ -203,9 +209,7 @@
         </section>
 
 
-        <!-- =====================================
-             STEP 2: PRODUCT DETAILS
-        ====================================== -->
+        <!-- STEP 2: PRODUCT DETAILS -->
 
         <section class="form-step">
 
@@ -225,6 +229,7 @@
             </div>
 
             <div class="additional-section">
+
                 <div class="additional-heading">
                     <div>
                         <h3>Additional Features</h3>
@@ -239,6 +244,7 @@
                 <button type="button" id="addFeature" class="add-feature-btn">
                     <span>+</span> Add Feature
                 </button>
+
             </div>
 
             <div class="form-buttons">
@@ -254,9 +260,7 @@
         </section>
 
 
-        <!-- =====================================
-             STEP 3: PRODUCT PREVIEW
-        ====================================== -->
+        <!-- STEP 3: PRODUCT PREVIEW -->
 
         <section class="form-step">
 
@@ -278,6 +282,7 @@
             </div>
 
             <div class="form-buttons preview-buttons">
+
                 <button type="button" class="prev-btn">
                     &larr; Back
                 </button>
@@ -286,6 +291,7 @@
                     <span>Publish Product</span>
                     <span>&#10003;</span>
                 </button>
+
             </div>
 
             <p class="submit-note">
@@ -299,33 +305,65 @@
 </main>
 
 
-<!-- =====================================
-     SUCCESS MODAL
-====================================== -->
+<!-- SUCCESS MODAL -->
 
-<% if (typeof successMessage !== 'undefined' && successMessage) { %>
+<% if (hasSuccess) { %>
 
-    <div class="success-modal-overlay" id="successModal">
-        <div class="success-modal" role="dialog" aria-modal="true" aria-labelledby="successTitle">
+    <div class="result-modal-overlay" id="successModal">
+        <div class="result-modal success-modal" role="dialog" aria-modal="true" aria-labelledby="successTitle">
 
-            <button type="button" class="modal-close" id="closeSuccessModal" aria-label="Close">
+            <button type="button" class="modal-close" aria-label="Close">
                 &times;
             </button>
 
-            <div class="success-icon">
-                <span>&#10003;</span>
+            <div class="result-icon success-icon">
+                &#10003;
             </div>
 
-            <span class="success-label">SUCCESS</span>
+            <span class="result-label success-label">SUCCESS</span>
 
             <h2 id="successTitle">Product Published!</h2>
 
             <p><%= successMessage %></p>
 
-            <div class="success-modal-actions">
-                <a href="/my-product" class="modal-primary-btn">
+            <div class="result-modal-actions">
+                <a href="/my-products" class="modal-primary-btn">
                     View My Products
                 </a>
+
+                <a href="/" class="modal-secondary-btn">
+                    Back to Marketplace
+                </a>
+            </div>
+
+        </div>
+    </div>
+
+<% } else if (showErrorModal) { %>
+
+    <div class="result-modal-overlay" id="errorModal">
+        <div class="result-modal error-modal" role="alertdialog" aria-modal="true" aria-labelledby="errorTitle">
+
+            <button type="button" class="modal-close" aria-label="Close">
+                &times;
+            </button>
+
+            <div class="result-icon error-icon">
+                &#33;
+            </div>
+
+            <span class="result-label error-label">SUBMISSION FAILED</span>
+
+            <h2 id="errorTitle">Unable to Publish Product</h2>
+
+            <p>
+                <%= hasError ? errorMessage : 'Please review the validation errors and try again.' %>
+            </p>
+
+            <div class="result-modal-actions">
+                <button type="button" class="modal-primary-btn" id="tryAgainBtn">
+                    Review and Try Again
+                </button>
 
                 <a href="/" class="modal-secondary-btn">
                     Back to Marketplace
@@ -422,19 +460,13 @@
     ====================================== */
 
     const form = document.getElementById('productForm');
-
     const steps = document.querySelectorAll('.form-step');
-
     const progressSteps = document.querySelectorAll('.progress-step');
 
     const categoryInput = document.getElementById('category');
-
     const subcategoryInput = document.getElementById('subcategory');
-
     const dynamicFields = document.getElementById('dynamicFields');
-
     const featuresContainer = document.getElementById('featuresContainer');
-
     const progressFill = document.getElementById('progressFill');
 
     let currentStep = 0;
@@ -447,9 +479,7 @@
     categoryInput.addEventListener('change', function () {
 
         subcategoryInput.innerHTML = '<option value="">Select subcategory</option>';
-
         subcategoryInput.disabled = true;
-
         dynamicFields.innerHTML = '';
 
         const selectedCategory = categories[this.value];
@@ -461,7 +491,6 @@
             const option = document.createElement('option');
 
             option.value = subcategory;
-
             option.textContent = subcategory;
 
             subcategoryInput.appendChild(option);
@@ -471,6 +500,7 @@
         subcategoryInput.disabled = false;
 
         clearFieldError(categoryInput);
+        clearFieldError(subcategoryInput);
 
     });
 
@@ -488,7 +518,6 @@
         if (fields.length === 0) return;
 
         const heading = document.createElement('h4');
-
         heading.textContent = 'Enter product specifications';
 
         dynamicFields.appendChild(heading);
@@ -496,11 +525,9 @@
         fields.forEach(field => {
 
             const wrapper = document.createElement('div');
-
             wrapper.className = 'form-group';
 
             const label = document.createElement('label');
-
             const input = document.createElement('input');
 
             const name = field.toLowerCase().replace(/[^a-z0-9]+/g, '_');
@@ -510,23 +537,17 @@
             label.setAttribute('for', `attribute_${name}`);
 
             const requiredMark = document.createElement('span');
-
             requiredMark.textContent = ' *';
 
             label.appendChild(requiredMark);
 
             input.type = 'text';
-
             input.name = `attributes[${name}]`;
-
             input.id = `attribute_${name}`;
-
             input.placeholder = `Enter ${field.toLowerCase()}`;
-
             input.required = true;
 
             const error = document.createElement('small');
-
             error.className = 'field-error';
 
             wrapper.append(label, input, error);
@@ -547,23 +568,19 @@
     document.getElementById('addFeature').addEventListener('click', function () {
 
         const wrapper = document.createElement('div');
-
         wrapper.className = 'feature-input-row';
 
         const input = document.createElement('input');
 
         input.type = 'text';
-
         input.name = 'additionalFeatures[]';
-
         input.placeholder = 'e.g. Sunroof, Bluetooth, Warranty';
+        input.setAttribute('aria-label', 'Additional product feature');
 
         const remove = document.createElement('button');
 
         remove.type = 'button';
-
         remove.className = 'remove-feature-btn';
-
         remove.textContent = 'Remove';
 
         remove.addEventListener('click', function () {
@@ -592,6 +609,7 @@
         const error = group.querySelector('.field-error');
 
         input.classList.add('input-error');
+        input.setAttribute('aria-invalid', 'true');
 
         if (error) {
             error.textContent = message;
@@ -609,6 +627,7 @@
         const error = group.querySelector('.field-error');
 
         input.classList.remove('input-error');
+        input.removeAttribute('aria-invalid');
 
         if (error) {
             error.textContent = '';
@@ -624,7 +643,6 @@
         );
 
         let firstInvalid = null;
-
         let isValid = true;
 
         inputs.forEach(input => {
@@ -643,7 +661,7 @@
 
             }
 
-            if (input.type === 'number' && Number(input.value) <= 0) {
+            if (input.type === 'number' && (!Number.isFinite(Number(input.value)) || Number(input.value) <= 0)) {
 
                 showFieldError(input, 'Enter a valid amount greater than zero.');
 
@@ -702,8 +720,7 @@
 
         progressSteps.forEach((step, i) => {
 
-            step.classList.toggle('active', i <= index);
-
+            step.classList.toggle('active', i === index);
             step.classList.toggle('completed', i < index);
 
         });
@@ -720,9 +737,7 @@
         if (index < 0 || index >= steps.length) return;
 
         steps.forEach((step, i) => {
-
             step.classList.toggle('active', i === index);
-
         });
 
         currentStep = index;
@@ -765,9 +780,7 @@
     document.querySelectorAll('.prev-btn').forEach(button => {
 
         button.addEventListener('click', function () {
-
             showStep(currentStep - 1);
-
         });
 
     });
@@ -799,21 +812,14 @@
     function createPreview() {
 
         const formData = new FormData(form);
-
         const preview = document.getElementById('productPreview');
 
         const title = formData.get('title');
-
         const description = formData.get('description');
-
         const price = Number(formData.get('price'));
-
         const category = formData.get('category');
-
         const subcategory = formData.get('subcategory');
-
         const condition = formData.get('condition');
-
         const phoneNumber = formData.get('phoneNumber');
 
         const negotiable = formData.get('isNegotiable') === 'true';
@@ -865,12 +871,14 @@
         preview.innerHTML = `
 
             <div class="preview-product-header">
+
                 <div class="preview-product-icon">&#128230;</div>
 
-                <div>
+                <div class="preview-title-area">
                     <span class="preview-status">Ready to publish</span>
                     <h3>${escapeHTML(title)}</h3>
                 </div>
+
             </div>
 
             <div class="preview-price">
@@ -885,6 +893,7 @@
             </div>
 
             <div class="preview-section">
+
                 <h4>Product Information</h4>
 
                 <div class="preview-detail">
@@ -950,34 +959,33 @@
         const submitButton = document.getElementById('submitProduct');
 
         submitButton.disabled = true;
-
         submitButton.innerHTML = '<span>Publishing...</span>';
 
     });
 
 
     /* =====================================
-       SUCCESS MODAL
+       RESULT MODALS
     ====================================== */
 
-    const successModal = document.getElementById('successModal');
+    const resultModal = document.querySelector('.result-modal-overlay');
 
-    const closeSuccessModal = document.getElementById('closeSuccessModal');
+    if (resultModal) {
 
-    if (successModal && closeSuccessModal) {
+        const closeButton = resultModal.querySelector('.modal-close');
 
-        closeSuccessModal.addEventListener('click', function () {
+        function closeResultModal() {
+            resultModal.classList.add('modal-hidden');
+        }
 
-            successModal.classList.add('modal-hidden');
+        if (closeButton) {
+            closeButton.addEventListener('click', closeResultModal);
+        }
 
-        });
+        resultModal.addEventListener('click', function (event) {
 
-        successModal.addEventListener('click', function (event) {
-
-            if (event.target === successModal) {
-
-                successModal.classList.add('modal-hidden');
-
+            if (event.target === resultModal) {
+                closeResultModal();
             }
 
         });
@@ -985,9 +993,7 @@
         document.addEventListener('keydown', function (event) {
 
             if (event.key === 'Escape') {
-
-                successModal.classList.add('modal-hidden');
-
+                closeResultModal();
             }
 
         });
@@ -995,7 +1001,45 @@
     }
 
 
- 
+    /* =====================================
+       TRY AGAIN BUTTON
+    ====================================== */
+
+    const tryAgainBtn = document.getElementById('tryAgainBtn');
+
+    if (tryAgainBtn) {
+
+        tryAgainBtn.addEventListener('click', function () {
+
+            if (resultModal) {
+                resultModal.classList.add('modal-hidden');
+            }
+
+            const firstError = document.querySelector('.input-error');
+
+            if (firstError) {
+
+                const errorStep = firstError.closest('.form-step');
+                const stepIndex = Array.from(steps).indexOf(errorStep);
+
+                if (stepIndex !== -1) {
+                    showStep(stepIndex);
+                }
+
+                firstError.focus();
+
+            } else {
+
+                window.scrollTo({
+                    top: 0,
+                    behavior: 'smooth'
+                });
+
+            }
+
+        });
+
+    }
 
     updateProgress(0);
 

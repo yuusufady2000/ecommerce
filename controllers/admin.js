@@ -980,7 +980,6 @@ exports.postBecomeSeller = (req, res, next) => {
         .catch(err => next(err));
 };
 
-
 exports.postAddProduct = (req, res, next) => {
     if (!req.user || req.user.sellerStatus !== 'approved') {
         req.flash('error', 'You must be an approved seller to post products.');

@@ -1,4 +1,3 @@
-
 /* =========================================
    GLOBAL RESET
 ========================================= */
@@ -16,137 +15,229 @@ body {
     line-height: 1.6;
 }
 
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
 /* =========================================
    PRODUCT CONTAINER
 ========================================= */
 
 .product-container {
-    width: min(780px, 92%);
+    width: min(820px, 94%);
     margin: 45px auto;
     padding: 35px;
     background: #ffffff;
     border: 1px solid #e8edf3;
-    border-radius: 16px;
+    border-radius: 17px;
     box-shadow: 0 8px 35px rgba(15, 23, 42, 0.06);
 }
 
-.product-container > h2 {
-    color: #172033;
-    font-size: 27px;
-    font-weight: 750;
-    margin-bottom: 7px;
-    letter-spacing: -0.5px;
+.back-home {
+    display: inline-flex;
+    align-items: center;
+    margin-bottom: 27px;
+    color: #176b45;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
 }
 
-.product-container > p {
-    color: #718096;
-    font-size: 14px;
-    margin-bottom: 25px;
+.back-home:hover {
+    color: #125536;
+    text-decoration: underline;
 }
 
 /* =========================================
-   ERROR AND VALIDATION MESSAGES
+   PAGE HEADING
 ========================================= */
 
-.form-alert,
-.error-message,
-.alert-danger {
+.product-heading {
+    margin-bottom: 28px;
+}
+
+.product-label {
+    display: inline-block;
+    margin-bottom: 9px;
+    padding: 5px 10px;
+    color: #176b45;
+    background: #eaf5ee;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.product-heading h1 {
+    color: #172033;
+    font-size: 29px;
+    font-weight: 800;
+    line-height: 1.3;
+    letter-spacing: -0.6px;
+}
+
+.product-heading p {
+    margin-top: 8px;
+    color: #718096;
+    font-size: 14px;
+}
+
+/* =========================================
+   SERVER ALERTS
+========================================= */
+
+.form-alert {
     display: flex;
     align-items: flex-start;
-    gap: 12px;
+    gap: 13px;
     width: 100%;
-    margin: 0 0 22px;
+    margin-bottom: 22px;
     padding: 15px 17px;
+    border-radius: 9px;
+    overflow-wrap: anywhere;
+}
+
+.error-alert {
     color: #991b1b;
     background: #fef2f2;
     border: 1px solid #fecaca;
     border-left: 4px solid #dc2626;
-    border-radius: 9px;
-    font-size: 14px;
-    line-height: 1.6;
-    overflow-wrap: anywhere;
 }
 
-.form-alert::before,
-.error-message::before,
-.alert-danger::before {
-    content: "!";
+.alert-icon {
     display: flex;
+    flex: 0 0 24px;
     align-items: center;
     justify-content: center;
-    flex: 0 0 22px;
-    width: 22px;
-    height: 22px;
-    background: #dc2626;
+    width: 24px;
+    height: 24px;
     color: #ffffff;
+    background: #dc2626;
     border-radius: 50%;
     font-size: 14px;
-    font-weight: 700;
+    font-weight: 800;
 }
 
-.form-success,
-.alert-success {
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-    padding: 15px 17px;
-    margin-bottom: 22px;
-    color: #166534;
-    background: #f0fdf4;
-    border: 1px solid #bbf7d0;
-    border-left: 4px solid #16a34a;
-    border-radius: 9px;
-    font-size: 14px;
-    overflow-wrap: anywhere;
-}
-
-.field-error {
+.form-alert strong {
     display: block;
-    margin-top: 6px;
-    color: #dc2626;
-    font-size: 12px;
-    font-weight: 500;
+    margin-bottom: 3px;
+    font-size: 13px;
 }
 
-.form-step input.invalid,
-.form-step select.invalid,
-.form-step textarea.invalid {
-    border-color: #dc2626;
-    background: #fffafa;
+.form-alert p,
+.form-alert li {
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.form-alert ul {
+    padding-left: 18px;
+    margin-top: 5px;
 }
 
 /* =========================================
-   PROGRESS INDICATOR
+   PROGRESS WRAPPER
 ========================================= */
+
+.progress-wrapper {
+    margin: 30px 0 35px;
+}
+
+.progress-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.progress-bar {
+    width: 100%;
+    height: 7px;
+    overflow: hidden;
+    background: #e9eef3;
+    border-radius: 20px;
+}
+
+.progress-fill {
+    width: 33.33%;
+    height: 100%;
+    background: #176b45;
+    border-radius: 20px;
+    transition: width 0.3s ease;
+}
 
 .progress {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    margin: 30px 0 35px;
-    position: relative;
+    margin-top: 20px;
 }
 
 .progress-step {
+    display: flex;
     flex: 1;
     min-width: 0;
-    padding: 13px 10px;
-    text-align: center;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 11px 9px;
     color: #64748b;
     background: #f1f5f9;
     border: 1px solid #e2e8f0;
     border-radius: 9px;
-    font-size: 13px;
-    font-weight: 600;
+    font-size: 12px;
+    font-weight: 700;
     transition: all 0.25s ease;
 }
 
+.step-number {
+    display: flex;
+    flex: 0 0 23px;
+    align-items: center;
+    justify-content: center;
+    width: 23px;
+    height: 23px;
+    color: #64748b;
+    background: #ffffff;
+    border: 1px solid #dbe2ea;
+    border-radius: 50%;
+    font-size: 11px;
+}
+
 .progress-step.active {
+    color: #176b45;
+    background: #edf7f1;
+    border-color: #a8d5bb;
+}
+
+.progress-step.active .step-number {
     color: #ffffff;
     background: #176b45;
     border-color: #176b45;
-    box-shadow: 0 4px 12px rgba(23, 107, 69, 0.15);
+}
+
+.progress-step.completed {
+    color: #176b45;
+    background: #f0fdf4;
+    border-color: #bbf7d0;
+}
+
+.progress-step.completed .step-number {
+    color: #ffffff;
+    background: #16a34a;
+    border-color: #16a34a;
 }
 
 /* =========================================
@@ -174,28 +265,82 @@ body {
     }
 }
 
-.form-step h3 {
-    margin-bottom: 8px;
-    color: #172033;
-    font-size: 21px;
-    font-weight: 700;
+/* =========================================
+   SECTION HEADINGS
+========================================= */
+
+.section-heading {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 26px;
+    padding-bottom: 19px;
+    border-bottom: 1px solid #edf0f4;
 }
 
-.form-step > p {
-    margin-bottom: 22px;
+.section-number {
+    display: flex;
+    flex: 0 0 39px;
+    align-items: center;
+    justify-content: center;
+    width: 39px;
+    height: 39px;
+    color: #176b45;
+    background: #eaf5ee;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.section-heading h2 {
+    color: #172033;
+    font-size: 20px;
+    font-weight: 750;
+    line-height: 1.4;
+}
+
+.section-heading p {
+    margin-top: 5px;
     color: #718096;
-    font-size: 14px;
+    font-size: 13px;
+    line-height: 1.6;
 }
 
 /* =========================================
-   FORM LABELS
+   FORM GROUPS AND LABELS
 ========================================= */
 
-.form-step label {
+.form-group {
+    min-width: 0;
+    margin-bottom: 19px;
+}
+
+.form-group label {
     display: block;
-    margin: 19px 0 8px;
+    margin-bottom: 8px;
     color: #334155;
-    font-size: 14px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.form-group label span {
+    color: #dc2626;
+}
+
+.field-hint {
+    display: block;
+    margin-top: 6px;
+    color: #94a3b8;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.field-error {
+    display: block;
+    min-height: 0;
+    margin-top: 5px;
+    color: #dc2626;
+    font-size: 11px;
     font-weight: 600;
 }
 
@@ -203,9 +348,9 @@ body {
    INPUTS, SELECTS AND TEXTAREAS
 ========================================= */
 
-.form-step input,
-.form-step select,
-.form-step textarea {
+.form-group input,
+.form-group select,
+.form-group textarea {
     display: block;
     width: 100%;
     min-height: 47px;
@@ -215,55 +360,99 @@ body {
     border: 1px solid #dbe2ea;
     border-radius: 8px;
     outline: none;
-    font-family: inherit;
-    font-size: 14px;
+    font-size: 13px;
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.form-step input::placeholder,
-.form-step textarea::placeholder {
+.form-group input::placeholder,
+.form-group textarea::placeholder {
     color: #a0aec0;
 }
 
-.form-step input:focus,
-.form-step select:focus,
-.form-step textarea:focus {
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
     border-color: #176b45;
     box-shadow: 0 0 0 3px rgba(23, 107, 69, 0.10);
 }
 
-.form-step select {
+.form-group select {
     cursor: pointer;
 }
 
-.form-step select:disabled {
-    background: #f1f5f9;
+.form-group select:disabled {
     color: #94a3b8;
+    background: #f1f5f9;
     cursor: not-allowed;
 }
 
-.form-step textarea {
-    min-height: 135px;
+.form-group textarea {
+    min-height: 130px;
     resize: vertical;
+    line-height: 1.7;
+}
+
+.form-group input.input-error,
+.form-group select.input-error,
+.form-group textarea.input-error {
+    background: #fffafa;
+    border-color: #dc2626;
+}
+
+.form-group input.input-error:focus,
+.form-group select.input-error:focus,
+.form-group textarea.input-error:focus {
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.09);
 }
 
 /* =========================================
-   DYNAMIC PRODUCT ATTRIBUTES
+   TWO-COLUMN FORM ROW
 ========================================= */
 
+.form-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+/* =========================================
+   DYNAMIC PRODUCT SPECIFICATIONS
+========================================= */
+
+.dynamic-section {
+    margin-top: 10px;
+}
+
+.dynamic-section > h3 {
+    color: #172033;
+    font-size: 16px;
+    font-weight: 750;
+}
+
+.dynamic-section > p {
+    margin-top: 5px;
+    margin-bottom: 15px;
+    color: #718096;
+    font-size: 12px;
+}
+
 #dynamicFields {
-    margin-top: 20px;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0 18px;
-}
-
-#dynamicFields > div {
-    min-width: 0;
-}
-
-#dynamicFields label {
     margin-top: 15px;
+}
+
+#dynamicFields > h4 {
+    grid-column: 1 / -1;
+    margin: 5px 0 12px;
+    color: #176b45;
+    font-size: 13px;
+    font-weight: 750;
+}
+
+#dynamicFields .form-group {
+    min-width: 0;
 }
 
 /* =========================================
@@ -271,23 +460,41 @@ body {
 ========================================= */
 
 .additional-section {
-    margin-top: 32px;
-    padding: 22px;
+    margin-top: 27px;
+    padding: 21px;
     background: #f8fafc;
     border: 1px solid #e5eaf0;
     border-radius: 11px;
 }
 
-.additional-section h4 {
-    color: #172033;
-    font-size: 17px;
-    margin-bottom: 5px;
+.additional-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 17px;
 }
 
-.additional-section > p {
+.additional-heading h3 {
+    color: #172033;
+    font-size: 15px;
+    font-weight: 750;
+}
+
+.additional-heading p {
+    margin-top: 4px;
     color: #718096;
-    font-size: 13px;
-    margin-bottom: 15px;
+    font-size: 12px;
+}
+
+.optional-label {
+    flex-shrink: 0;
+    padding: 5px 9px;
+    color: #64748b;
+    background: #e9eef4;
+    border-radius: 5px;
+    font-size: 10px;
+    font-weight: 700;
 }
 
 #featuresContainer {
@@ -296,58 +503,66 @@ body {
     gap: 10px;
 }
 
-#featuresContainer > div {
+.feature-input-row {
     display: flex;
     align-items: center;
     gap: 10px;
 }
 
-#featuresContainer input {
+.feature-input-row input {
     flex: 1;
     min-width: 0;
     min-height: 44px;
     padding: 11px 13px;
+    color: #172033;
+    background: #ffffff;
     border: 1px solid #dbe2ea;
     border-radius: 7px;
-    background: #ffffff;
     outline: none;
+    font-size: 13px;
 }
 
-#featuresContainer input:focus {
+.feature-input-row input:focus {
     border-color: #176b45;
     box-shadow: 0 0 0 3px rgba(23, 107, 69, 0.08);
 }
 
-#featuresContainer button {
+.feature-input-row button {
     flex-shrink: 0;
-    margin: 0;
     padding: 11px 13px;
     color: #b91c1c;
     background: #fee2e2;
     border: 1px solid #fecaca;
     border-radius: 7px;
-    font-size: 12px;
-    font-weight: 600;
+    font-size: 11px;
+    font-weight: 700;
 }
 
-#featuresContainer button:hover {
+.feature-input-row button:hover {
     background: #fecaca;
 }
 
-/* Add feature button */
-
-#addFeature {
+.add-feature-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
     margin-top: 15px;
-    padding: 10px 15px;
+    padding: 10px 14px;
     color: #176b45;
     background: #e8f5ee;
     border: 1px solid #bbdfca;
     border-radius: 7px;
-    font-size: 13px;
-    font-weight: 600;
+    font-size: 12px;
+    font-weight: 700;
+    transition: background 0.2s ease;
 }
 
-#addFeature:hover {
+.add-feature-btn span {
+    font-size: 17px;
+    line-height: 1;
+}
+
+.add-feature-btn:hover {
     background: #d5ecdf;
 }
 
@@ -355,65 +570,100 @@ body {
    FORM BUTTONS
 ========================================= */
 
-.form-step button {
-    font-family: inherit;
-    cursor: pointer;
-    transition: background 0.2s ease, transform 0.2s ease;
+.form-buttons {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 13px;
+    margin-top: 30px;
+}
+
+.form-buttons button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 47px;
+    padding: 12px 23px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 750;
+    transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .next-btn,
 .submit-btn {
-    min-height: 47px;
-    padding: 12px 25px;
     color: #ffffff;
     background: #176b45;
-    border: none;
-    border-radius: 8px;
-    font-size: 14px;
-    font-weight: 700;
+    border: 1px solid #176b45;
 }
 
 .next-btn:hover,
 .submit-btn:hover {
     background: #125536;
+    border-color: #125536;
+    box-shadow: 0 4px 12px rgba(23, 107, 69, 0.15);
     transform: translateY(-1px);
 }
 
 .prev-btn {
-    min-height: 47px;
-    padding: 12px 23px;
     color: #334155;
-    background: #e9eef4;
+    background: #f1f5f9;
     border: 1px solid #dbe2ea;
-    border-radius: 8px;
-    font-size: 14px;
-    font-weight: 600;
 }
 
 .prev-btn:hover {
-    background: #dce4ed;
+    background: #e2e8f0;
 }
 
-.form-buttons {
+.submit-btn:disabled {
+    opacity: 0.7;
+    cursor: wait;
+    transform: none;
+    box-shadow: none;
+}
+
+.submit-note {
+    margin-top: 13px;
+    color: #94a3b8;
+    font-size: 11px;
+    text-align: center;
+}
+
+/* =========================================
+   PREVIEW NOTICE
+========================================= */
+
+.preview-notice {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 15px;
-    margin-top: 30px;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 20px;
+    padding: 13px 15px;
+    color: #1e40af;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 8px;
 }
 
-.form-step > .next-btn {
-    margin-top: 28px;
+.preview-notice > span {
+    flex-shrink: 0;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.preview-notice p {
+    font-size: 12px;
+    line-height: 1.6;
 }
 
 /* =========================================
    PRODUCT PREVIEW
 ========================================= */
 
-#productPreview {
+.product-preview {
     width: 100%;
-    margin-top: 20px;
-    padding: 25px;
+    padding: 24px;
     background: #ffffff;
     border: 1px solid #e2e8f0;
     border-radius: 13px;
@@ -421,71 +671,151 @@ body {
     overflow-wrap: anywhere;
 }
 
-/* Preview title */
-
-#productPreview h3:first-child {
-    color: #172033;
-    font-size: 23px;
-    font-weight: 750;
-    line-height: 1.4;
-    margin-bottom: 13px;
+.preview-product-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #edf0f4;
 }
 
-/* Preview description */
+.preview-product-icon {
+    display: flex;
+    flex: 0 0 49px;
+    align-items: center;
+    justify-content: center;
+    width: 49px;
+    height: 49px;
+    color: #176b45;
+    background: #eaf5ee;
+    border-radius: 11px;
+    font-size: 23px;
+}
 
-#productPreview p {
-    margin: 12px 0;
-    color: #64748b;
-    font-size: 14px;
-    line-height: 1.8;
+.preview-title-area {
+    min-width: 0;
+}
+
+.preview-status {
+    display: inline-block;
+    margin-bottom: 5px;
+    color: #15803d;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+}
+
+.preview-product-header h3 {
+    color: #172033;
+    font-size: 19px;
+    font-weight: 750;
+    line-height: 1.4;
 }
 
 /* Preview price */
 
-#productPreview h3:not(:first-child) {
-    display: inline-block;
-    margin: 10px 0 18px;
-    padding: 10px 15px;
-    color: #176b45;
-    background: #ecfdf3;
-    border-radius: 8px;
-    font-size: 22px;
+.preview-price {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    margin: 19px 0;
+    padding: 17px;
+    background: #f0fdf4;
+    border: 1px solid #dcfce7;
+    border-radius: 9px;
 }
 
-/* Preview section headings */
+.preview-price > span {
+    color: #64748b;
+    font-size: 11px;
+    font-weight: 700;
+}
 
-#productPreview h4 {
-    margin: 22px 0 12px;
+.preview-price strong {
+    color: #176b45;
+    font-size: 25px;
+    font-weight: 800;
+    line-height: 1.4;
+}
+
+.preview-price small {
+    color: #64748b;
+    font-size: 11px;
+}
+
+/* Preview sections */
+
+.preview-section {
+    margin-top: 22px;
+}
+
+.preview-section h4 {
+    margin-bottom: 12px;
     padding-bottom: 9px;
     color: #172033;
     border-bottom: 1px solid #e5eaf0;
-    font-size: 15px;
-    font-weight: 700;
+    font-size: 13px;
+    font-weight: 800;
 }
 
-/* Preview attributes */
-
-#productPreview strong {
-    color: #334155;
-    font-weight: 700;
-}
-
-#productPreview ul {
-    padding-left: 22px;
-    margin: 10px 0;
-}
-
-#productPreview li {
-    padding: 5px 0;
+.preview-description {
     color: #64748b;
-    font-size: 14px;
+    font-size: 13px;
+    line-height: 1.8;
+    white-space: pre-wrap;
+}
+
+/* Preview details */
+
+.preview-detail {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 10px 0;
+    border-bottom: 1px solid #f0f2f5;
+}
+
+.preview-detail:last-child {
+    border-bottom: none;
+}
+
+.preview-detail span {
+    color: #718096;
+    font-size: 12px;
+    text-transform: capitalize;
+}
+
+.preview-detail strong {
+    max-width: 60%;
+    color: #334155;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: right;
+}
+
+/* Preview features */
+
+.preview-features {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding-left: 20px;
+}
+
+.preview-features li {
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.6;
 }
 
 /* =========================================
-   SUCCESS MODAL
+   RESULT MODAL OVERLAY
 ========================================= */
 
-.success-modal-overlay {
+.result-modal-overlay {
     position: fixed;
     inset: 0;
     z-index: 9999;
@@ -493,83 +823,160 @@ body {
     align-items: center;
     justify-content: center;
     padding: 20px;
-    background: rgba(15, 23, 42, 0.65);
+    background: rgba(15, 23, 42, 0.68);
     backdrop-filter: blur(5px);
     -webkit-backdrop-filter: blur(5px);
     animation: modalFade 0.25s ease;
 }
 
-.success-modal {
+.result-modal-overlay.modal-hidden {
+    display: none;
+}
+
+.result-modal {
     position: relative;
-    width: min(430px, 100%);
-    padding: 38px 30px;
-    text-align: center;
+    width: min(440px, 100%);
+    padding: 38px 30px 32px;
     background: #ffffff;
+    border: 1px solid #e8edf3;
     border-radius: 17px;
     box-shadow: 0 20px 60px rgba(0, 0, 0, 0.22);
+    text-align: center;
     animation: modalSlide 0.3s ease;
 }
 
-.success-icon {
-    width: 76px;
-    height: 76px;
-    margin: 0 auto 20px;
+.modal-close {
+    position: absolute;
+    top: 13px;
+    right: 15px;
     display: flex;
     align-items: center;
     justify-content: center;
+    width: 32px;
+    height: 32px;
+    color: #64748b;
+    background: #f1f5f9;
+    border: none;
+    border-radius: 50%;
+    font-size: 23px;
+    line-height: 1;
+    transition: color 0.2s ease, background 0.2s ease;
+}
+
+.modal-close:hover {
+    color: #172033;
+    background: #e2e8f0;
+}
+
+/* Modal icon */
+
+.result-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 75px;
+    height: 75px;
+    margin: 0 auto 17px;
+    border-radius: 50%;
+    font-size: 36px;
+    font-weight: 800;
+}
+
+.success-icon {
     color: #ffffff;
     background: #16a34a;
-    border-radius: 50%;
-    font-size: 38px;
-    font-weight: 700;
     box-shadow: 0 8px 20px rgba(22, 163, 74, 0.2);
 }
 
-.success-modal h2 {
+.error-icon {
+    color: #ffffff;
+    background: #dc2626;
+    box-shadow: 0 8px 20px rgba(220, 38, 38, 0.18);
+}
+
+/* Modal text */
+
+.result-label {
+    display: inline-block;
+    margin-bottom: 9px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.1px;
+}
+
+.success-label {
+    color: #15803d;
+}
+
+.error-label {
+    color: #dc2626;
+}
+
+.result-modal h2 {
     margin-bottom: 10px;
     color: #172033;
     font-size: 23px;
-    font-weight: 750;
+    font-weight: 800;
+    line-height: 1.4;
 }
 
-.success-modal p {
-    margin-bottom: 25px;
+.result-modal > p {
+    margin-bottom: 24px;
     color: #64748b;
-    font-size: 14px;
-    line-height: 1.7;
+    font-size: 13px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
 }
 
-.success-modal-actions {
+/* Modal actions */
+
+.result-modal-actions {
     display: flex;
     flex-direction: column;
     gap: 10px;
 }
 
-.success-modal-actions a {
-    display: block;
+.result-modal-actions a,
+.result-modal-actions button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
     width: 100%;
-    padding: 13px 18px;
+    min-height: 46px;
+    padding: 12px 17px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 750;
+    text-decoration: none;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.modal-primary-btn {
     color: #ffffff;
     background: #176b45;
-    border-radius: 8px;
-    text-decoration: none;
-    font-size: 14px;
-    font-weight: 700;
-    transition: background 0.2s ease;
+    border: 1px solid #176b45;
 }
 
-.success-modal-actions a:hover {
+.modal-primary-btn:hover {
+    color: #ffffff;
     background: #125536;
+    border-color: #125536;
 }
 
-.success-modal-actions a.secondary-action {
+.modal-secondary-btn {
     color: #334155;
     background: #f1f5f9;
+    border: 1px solid #e2e8f0;
 }
 
-.success-modal-actions a.secondary-action:hover {
+.modal-secondary-btn:hover {
+    color: #172033;
     background: #e2e8f0;
 }
+
+/* =========================================
+   MODAL ANIMATIONS
+========================================= */
 
 @keyframes modalFade {
     from {
@@ -602,26 +1009,34 @@ body {
     .product-container {
         width: 94%;
         margin: 30px auto;
-        padding: 25px;
+        padding: 27px;
     }
 
-    .product-container > h2 {
-        font-size: 24px;
+    .product-heading h1 {
+        font-size: 26px;
     }
 
     .progress {
-        gap: 7px;
-        margin: 25px 0;
+        gap: 8px;
     }
 
     .progress-step {
-        padding: 11px 6px;
-        font-size: 12px;
+        padding: 10px 6px;
+        font-size: 11px;
     }
 
-    #productPreview {
+    .progress-step {
+        gap: 6px;
+    }
+
+    .section-heading h2 {
+        font-size: 19px;
+    }
+
+    .product-preview {
         padding: 20px;
     }
+
 }
 
 /* =========================================
@@ -630,47 +1045,101 @@ body {
 
 @media (max-width: 550px) {
 
+    body {
+        background: #ffffff;
+    }
+
     .product-container {
         width: 100%;
         margin: 0 auto;
-        padding: 25px 18px;
+        padding: 24px 18px 35px;
         border: none;
         border-radius: 0;
         box-shadow: none;
     }
 
-    .product-container > h2 {
-        font-size: 22px;
+    .back-home {
+        margin-bottom: 23px;
     }
 
-    .product-container > p {
-        font-size: 13px;
+    .product-heading {
+        margin-bottom: 23px;
+    }
+
+    .product-heading h1 {
+        font-size: 23px;
+    }
+
+    .product-heading p {
+        font-size: 12px;
+    }
+
+    .progress-wrapper {
+        margin: 25px 0 29px;
     }
 
     .progress {
         gap: 6px;
-        margin: 23px 0 28px;
+        margin-top: 15px;
     }
 
     .progress-step {
-        padding: 10px 5px;
-        font-size: 11px;
+        flex-direction: column;
+        gap: 5px;
+        padding: 9px 4px;
         border-radius: 7px;
+        font-size: 10px;
     }
 
-    .form-step h3 {
-        font-size: 19px;
+    .step-number {
+        width: 22px;
+        height: 22px;
+        flex-basis: 22px;
     }
 
-    .form-step label {
+    .section-heading {
+        gap: 11px;
+        margin-bottom: 22px;
+        padding-bottom: 16px;
+    }
+
+    .section-number {
+        flex-basis: 34px;
+        width: 34px;
+        height: 34px;
+        font-size: 11px;
+    }
+
+    .section-heading h2 {
+        font-size: 17px;
+    }
+
+    .section-heading p {
+        font-size: 11px;
+    }
+
+    .form-row {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .form-group {
+        margin-bottom: 17px;
+    }
+
+    .form-group label {
+        font-size: 12px;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        min-height: 46px;
         font-size: 13px;
     }
 
-    .form-step input,
-    .form-step select,
-    .form-step textarea {
-        min-height: 46px;
-        font-size: 14px;
+    .form-group textarea {
+        min-height: 120px;
     }
 
     #dynamicFields {
@@ -679,50 +1148,75 @@ body {
     }
 
     .additional-section {
-        padding: 17px;
+        padding: 16px;
+    }
+
+    .additional-heading h3 {
+        font-size: 14px;
+    }
+
+    .additional-heading p {
+        font-size: 11px;
     }
 
     .form-buttons {
         gap: 10px;
+        margin-top: 25px;
     }
 
     .form-buttons button {
         flex: 1;
-        padding: 12px 10px;
-        font-size: 13px;
-    }
-
-    .next-btn,
-    .submit-btn,
-    .prev-btn {
         min-height: 45px;
+        padding: 11px 9px;
+        font-size: 12px;
     }
 
-    #productPreview {
-        padding: 18px;
+    .product-preview {
+        padding: 17px;
     }
 
-    #productPreview h3:first-child {
+    .preview-product-header {
+        gap: 10px;
+    }
+
+    .preview-product-icon {
+        flex-basis: 42px;
+        width: 42px;
+        height: 42px;
         font-size: 20px;
     }
 
-    #productPreview h3:not(:first-child) {
-        font-size: 19px;
+    .preview-product-header h3 {
+        font-size: 16px;
     }
 
-    .success-modal {
-        padding: 32px 22px;
+    .preview-price strong {
+        font-size: 22px;
     }
 
-    .success-modal h2 {
+    .preview-detail {
+        gap: 10px;
+    }
+
+    .preview-detail span,
+    .preview-detail strong {
+        font-size: 11px;
+    }
+
+    .result-modal {
+        padding: 34px 22px 25px;
+    }
+
+    .result-modal h2 {
         font-size: 21px;
     }
 
-    .success-icon {
+    .result-icon {
         width: 66px;
         height: 66px;
-        font-size: 32px;
+        font-size: 31px;
     }
+
 }
 
 /* =========================================
@@ -732,12 +1226,22 @@ body {
 @media (max-width: 360px) {
 
     .product-container {
-        padding: 22px 14px;
+        padding: 21px 14px 30px;
+    }
+
+    .product-heading h1 {
+        font-size: 21px;
     }
 
     .progress-step {
+        font-size: 9px;
+    }
+
+    .step-number {
+        width: 20px;
+        height: 20px;
+        flex-basis: 20px;
         font-size: 10px;
-        padding: 9px 3px;
     }
 
     .form-buttons {
@@ -746,39 +1250,51 @@ body {
 
     .form-buttons button {
         width: 100%;
+        flex: auto;
     }
 
-    #featuresContainer > div {
-        flex-wrap: wrap;
+    .feature-input-row {
+        align-items: stretch;
+        flex-direction: column;
     }
 
-    #featuresContainer button {
+    .feature-input-row button {
         width: 100%;
     }
 
-    .success-modal {
-        padding: 28px 17px;
+    .additional-heading {
+        flex-direction: column;
     }
+
+    .result-modal {
+        padding: 30px 17px 22px;
+    }
+
 }
 
 /* =========================================
    ACCESSIBILITY
 ========================================= */
 
+.back-home:focus-visible,
 .form-step button:focus-visible,
 .form-step input:focus-visible,
 .form-step select:focus-visible,
 .form-step textarea:focus-visible,
-.success-modal a:focus-visible {
+.result-modal a:focus-visible,
+.result-modal button:focus-visible {
     outline: 2px solid #2563eb;
     outline-offset: 3px;
 }
 
 @media (prefers-reduced-motion: reduce) {
+
     *,
     *::before,
     *::after {
         animation-duration: 0.01ms !important;
         transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
     }
+
 }
