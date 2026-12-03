@@ -25,6 +25,7 @@ header nav {
     display: flex;
     align-items: center;
     flex: 1;
+    min-width: 0;
 }
 
 header nav ul {
@@ -129,13 +130,20 @@ header > button {
     border: none;
     border-radius: 8px;
     font-size: 15px;
+    font-weight: 600;
     cursor: pointer;
+    transition: background 0.25s ease;
 }
 
-/* Responsive navbar */
+header > button:hover {
+    background: #1d4ed8;
+}
+
+/* Tablet and mobile */
 @media (max-width: 900px) {
     header {
-        padding: 15px 5%;
+        min-height: 70px;
+        padding: 14px 5%;
         flex-wrap: wrap;
     }
 
@@ -167,11 +175,12 @@ header > button {
         padding: 13px 16px;
     }
 
-    /* Disable desktop right alignment on mobile */
+    /* Disable desktop right alignment */
     header nav ul li.nav-right {
         margin-left: 0;
     }
 
+    /* Notification on mobile */
     header nav ul li a[href="/notification"] {
         width: 100%;
         height: auto;
@@ -180,6 +189,7 @@ header > button {
         padding: 13px 16px;
     }
 
+    /* Logout */
     header nav ul li.logout-item {
         display: block;
     }
@@ -191,10 +201,49 @@ header > button {
 
     header nav ul form button {
         width: 100%;
+        padding: 13px 16px;
     }
 
     /* Show menu when active */
     header nav.active {
         display: flex;
+    }
+}
+
+/* Small phones */
+@media (max-width: 480px) {
+    header {
+        padding: 12px 4%;
+    }
+
+    header > button {
+        padding: 9px 13px;
+        font-size: 14px;
+    }
+
+    header nav {
+        margin-top: 12px;
+    }
+
+    header nav ul li a {
+        font-size: 14px;
+        padding: 12px 14px;
+    }
+
+    header nav ul form button {
+        font-size: 14px;
+    }
+}
+
+/* Very small screens */
+@media (max-width: 350px) {
+    header {
+        padding-left: 3%;
+        padding-right: 3%;
+    }
+
+    header > button {
+        padding: 8px 11px;
+        font-size: 13px;
     }
 }
