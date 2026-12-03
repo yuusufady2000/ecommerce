@@ -5,12 +5,12 @@ module.exports = (req, res, next) => {
 
     if (req.user.sellerStatus === 'approved') {
         req.flash('error', 'You are already an approved seller.');
-        return res.redirect('/index');
+        return res.redirect('/');
     }
 
     if (req.user.sellerStatus === 'pending') {
         req.flash('error', 'Your seller application is pending approval.');
-        return res.redirect('/index');
+        return res.redirect('/');
     }
 
     next();

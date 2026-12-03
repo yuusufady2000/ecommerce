@@ -5,254 +5,340 @@
 
 <body>
 
-    <main class="seller-page">
-        <div class="seller-card">
-            <div class="seller-heading">
-                <span class="seller-label">SELLER REGISTRATION</span>
-                <h1>Become a Seller</h1>
-                <p>Tell us about yourself and your shop to start selling.</p>
-            </div>
+<%
+    const editing = typeof isEdit !== 'undefined' && isEdit;
+    const savedApplication = user && user.sellerApplication
+        ? user.sellerApplication
+        : {};
 
-            <% if (errorMessage) { %>
-                <div class="seller-alert error"><%= errorMessage %></div>
-            <% } %>
+    const values = typeof oldInput !== 'undefined' && oldInput
+        ? oldInput
+        : savedApplication;
 
-           
+    const rejectionMessage =
+        typeof rejectionReason !== 'undefined' && rejectionReason
+            ? rejectionReason
+            : (user ? user.sellerRejectionReason : '');
+%>
 
-            <div class="seller-progress">
-                <div class="progress-track">
-                    <div class="progress-fill" id="progressFill"></div>
-                </div>
+<main class="seller-page">
+    <a href="/" class="home">Back to home</a>
 
-                <div class="progress-steps">
-                    <div class="progress-step active" data-step-indicator="0">
-                        <span>1</span>
-                        <p>Personal</p>
-                    </div>
+    <div class="seller-card">
 
-                    <div class="progress-step" data-step-indicator="1">
-                        <span>2</span>
-                        <p>Shop</p>
-                    </div>
+        <div class="seller-heading">
+            <span class="seller-label">
+                <%= editing ? 'UPDATE SELLER APPLICATION' : 'SELLER REGISTRATION' %>
+            </span>
 
-                    <div class="progress-step" data-step-indicator="2">
-                        <span>3</span>
-                        <p>Location</p>
-                    </div>
-                </div>
-            </div>
+            <h1>
+                <%= editing ? 'Edit Your Application' : 'Become a Seller' %>
+            </h1>
 
-            <form action="/become-seller" method="POST" id="sellerForm" novalidate>
-                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-
-                <section class="seller-form-step active" data-step="0">
-                    <div class="step-heading">
-                        <h2>Personal information</h2>
-                        <p>Enter your contact details.</p>
-                    </div>
-
-                    <div class="seller-field">
-                        <label for="name">Full name</label>
-                        <input
-                            type="text"
-                            id="name"
-                            name="name"
-                            placeholder="Enter your full name"
-                            autocomplete="name"
-                            
-                        >
-                    </div>
-
-                    <div class="seller-field">
-                        <label for="email">Email address</label>
-                        <input
-                            type="email"
-                            id="email"
-                            name="email"
-                            placeholder="Enter your email"
-                            autocomplete="email"
-                            
-                        >
-                    </div>
-
-                    <div class="seller-field">
-                        <label for="phoneNumber">Phone number</label>
-                        <input
-                            type="tel"
-                            id="phoneNumber"
-                            name="phoneNumber"
-                            placeholder="Enter your phone number"
-                            autocomplete="tel"
-                            
-                        >
-                    </div>
-                </section>
-
-                <section class="seller-form-step" data-step="1">
-                    <div class="step-heading">
-                        <h2>Shop information</h2>
-                        <p>Give your shop a name and choose what you sell.</p>
-                    </div>
-
-                    <div class="seller-field">
-                        <label for="shopName">Shop name</label>
-                        <input
-                            type="text"
-                            id="shopName"
-                            name="shopName"
-                            placeholder="Enter your shop name"
-                            required
-                        >
-                    </div>
-
-                    <div class="seller-field">
-                        <label for="category">Selling category</label>
-                        <select id="category" name="category" required>
-                            <option value="">Select a category</option>
-                            <option value="Vehicles">Vehicles</option>
-                            <option value="Property" >Property</option>
-                            <option value="Phones & Tablets" >Phones & Tablets</option>
-                            <option value="Electronics" >Electronics</option>
-                            <option value="Home, Furniture & Appliances">Home, Furniture & Appliances</option>
-                            <option value="Repair & Construction" >Repair & Construction</option>
-                            <option value="Commercial Equipment & Tools">Commercial Equipment & Tools</option>
-                            <option value="Leisure" >Leisure</option>
-                            <option value="Babies & Kids" >Babies & Kids</option>
-                            <option value="Food, Agriculture & Farming">Food, Agriculture & Farming</option>
-                            <option value="Animals & Pets" >Animals & Pets</option>
-                            <option value="Other" >Other</option>
-                        </select>
-                    </div>
-                </section>
-
-                <section class="seller-form-step" data-step="2">
-                    <div class="step-heading">
-                        <h2>Shop location</h2>
-                        <p>Where is your shop or business located?</p>
-                    </div>
-
-                    <div class="seller-field">
-                        <label for="address">Street address</label>
-                        <input
-                            type="text"
-                            id="address"
-                            name="address"
-                            placeholder="Enter your street address"
-                            autocomplete="street-address"
-                            required
-                        >
-                    </div>
-
-                    <div class="seller-field">
-                        <label for="city">City</label>
-                        <input
-                            type="text"
-                            id="city"
-                            name="city"
-                            placeholder="Enter your city"
-                            autocomplete="address-level2"
-                            required
-                        >
-                    </div>
-
-                    <div class="seller-field">
-                        <label for="country">Country</label>
-                        <input
-                            type="text"
-                            id="country"
-                            name="country"
-                            placeholder="Enter your country"
-                            autocomplete="country-name"
-                            required
-                        >
-                    </div>
-                </section>
-
-                <div class="seller-form-actions">
-                    <button type="button" class="seller-btn back-btn" id="backBtn" hidden>
-                        Back
-                    </button>
-
-                    <button type="button" class="seller-btn next-btn" id="nextBtn">
-                        Next
-                    </button>
-
-                    <button type="submit" class="seller-btn submit-btn" id="submitBtn" hidden>
-                        Submit Application
-                    </button>
-                </div>
-
-                <p class="seller-note">
-                    Your application will be reviewed by the administrator before you can list products.
-                </p>
-            </form>
+            <p>
+                <%= editing
+                    ? 'Correct the information below and resubmit your application.'
+                    : 'Tell us about yourself and your shop to start selling.' %>
+            </p>
         </div>
-    </main>
 
-    <script>
-        const form = document.getElementById('sellerForm');
-        const steps = Array.from(document.querySelectorAll('.seller-form-step'));
-        const indicators = Array.from(document.querySelectorAll('[data-step-indicator]'));
-        const progressFill = document.getElementById('progressFill');
-        const backBtn = document.getElementById('backBtn');
-        const nextBtn = document.getElementById('nextBtn');
-        const submitBtn = document.getElementById('submitBtn');
+        <% if (editing && rejectionMessage) { %>
+            <div class="seller-alert rejection-alert">
+                <strong>Application rejected</strong>
+                <p><%= rejectionMessage %></p>
+                <span>Make the necessary corrections and resubmit your application.</span>
+            </div>
+        <% } %>
 
-        let currentStep = 0;
+        <% if (errorMessage) { %>
+            <div class="seller-alert error">
+                <%= errorMessage %>
+            </div>
+        <% } %>
 
-        const showStep = (step) => {
-            currentStep = step;
+        <div class="seller-progress">
+            <div class="progress-track">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
 
-            steps.forEach((section, index) => {
-                section.classList.toggle('active', index === step);
-            });
+            <div class="progress-steps">
+                <div class="progress-step active" data-step-indicator="0">
+                    <span>1</span>
+                    <p>Personal</p>
+                </div>
 
-            indicators.forEach((indicator, index) => {
-                indicator.classList.toggle('active', index === step);
-                indicator.classList.toggle('completed', index < step);
-            });
+                <div class="progress-step" data-step-indicator="1">
+                    <span>2</span>
+                    <p>Shop</p>
+                </div>
 
-            progressFill.style.width = `${(step / (steps.length - 1)) * 100}%`;
+                <div class="progress-step" data-step-indicator="2">
+                    <span>3</span>
+                    <p>Location</p>
+                </div>
+            </div>
+        </div>
 
-            backBtn.hidden = step === 0;
-            nextBtn.hidden = step === steps.length - 1;
-            submitBtn.hidden = step !== steps.length - 1;
-        };
+        <form
+            action="<%= editing ? '/edit-seller' : '/become-seller' %>"
+            method="POST"
+            id="sellerForm"
+            novalidate
+        >
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
 
-        const validateCurrentStep = () => {
-            const fields = steps[currentStep].querySelectorAll('input, select, textarea');
+            <!-- STEP 1: PERSONAL INFORMATION -->
+            <section class="seller-form-step active" data-step="0">
+                <div class="step-heading">
+                    <h2>Personal information</h2>
+                    <p>Enter your contact details.</p>
+                </div>
 
-            for (const field of fields) {
-                if (!field.checkValidity()) {
-                    field.reportValidity();
-                    return false;
-                }
-            }
+                <div class="seller-field">
+                    <label for="name">Full name</label>
+                    <input
+                        type="text"
+                        id="name"
+                        name="name"
+                        placeholder="Enter your full name"
+                        autocomplete="name"
+                        value="<%= values.name || '' %>"
+                        required
+                    >
+                </div>
 
-            return true;
-        };
+                <div class="seller-field">
+                    <label for="email">Email address</label>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="Enter your email"
+                        autocomplete="email"
+                        value="<%= values.email || '' %>"
+                        required
+                    >
+                </div>
 
-        nextBtn.addEventListener('click', () => {
-            if (!validateCurrentStep()) return;
+                <div class="seller-field">
+                    <label for="phoneNumber">Phone number</label>
+                    <input
+                        type="tel"
+                        id="phoneNumber"
+                        name="phoneNumber"
+                        placeholder="Enter your phone number"
+                        autocomplete="tel"
+                        value="<%= values.phoneNumber || '' %>"
+                        required
+                    >
+                </div>
+            </section>
 
-            if (currentStep < steps.length - 1) {
-                showStep(currentStep + 1);
-            }
+            <!-- STEP 2: SHOP INFORMATION -->
+            <section class="seller-form-step" data-step="1">
+                <div class="step-heading">
+                    <h2>Shop information</h2>
+                    <p>Give your shop a name and choose what you sell.</p>
+                </div>
+
+                <div class="seller-field">
+                    <label for="shopName">Shop name</label>
+                    <input
+                        type="text"
+                        id="shopName"
+                        name="shopName"
+                        placeholder="Enter your shop name"
+                        value="<%= values.shopName || '' %>"
+                        required
+                    >
+                </div>
+
+                <div class="seller-field">
+                    <label for="category">Selling category</label>
+                    <select id="category" name="category" required>
+                        <option value="">Select a category</option>
+
+                        <% const categories = [
+                            'Vehicles',
+                            'Property',
+                            'Phones & Tablets',
+                            'Electronics',
+                            'Home, Furniture & Appliances',
+                            'Repair & Construction',
+                            'Commercial Equipment & Tools',
+                            'Leisure',
+                            'Babies & Kids',
+                            'Food, Agriculture & Farming',
+                            'Animals & Pets',
+                            'Other'
+                        ]; %>
+
+                        <% categories.forEach(category => { %>
+                            <option
+                                value="<%= category %>"
+                                <%= values.category === category ? 'selected' : '' %>
+                            >
+                                <%= category %>
+                            </option>
+                        <% }) %>
+                    </select>
+                </div>
+            </section>
+
+            <!-- STEP 3: SHOP LOCATION -->
+            <section class="seller-form-step" data-step="2">
+                <div class="step-heading">
+                    <h2>Shop location</h2>
+                    <p>Where is your shop or business located?</p>
+                </div>
+
+                <div class="seller-field">
+                    <label for="address">Street address</label>
+                    <input
+                        type="text"
+                        id="address"
+                        name="address"
+                        placeholder="Enter your street address"
+                        autocomplete="street-address"
+                        value="<%= values.address || '' %>"
+                        required
+                    >
+                </div>
+
+                <div class="seller-field">
+                    <label for="city">City</label>
+                    <input
+                        type="text"
+                        id="city"
+                        name="city"
+                        placeholder="Enter your city"
+                        autocomplete="address-level2"
+                        value="<%= values.city || '' %>"
+                        required
+                    >
+                </div>
+
+                <div class="seller-field">
+                    <label for="country">Country</label>
+                    <input
+                        type="text"
+                        id="country"
+                        name="country"
+                        placeholder="Enter your country"
+                        autocomplete="country-name"
+                        value="<%= values.country || '' %>"
+                        required
+                    >
+                </div>
+            </section>
+
+            <div class="seller-form-actions">
+                <button
+                    type="button"
+                    class="seller-btn back-btn"
+                    id="backBtn"
+                    hidden
+                >
+                    Back
+                </button>
+
+                <button
+                    type="button"
+                    class="seller-btn next-btn"
+                    id="nextBtn"
+                >
+                    Next
+                </button>
+
+                <button
+                    type="submit"
+                    class="seller-btn submit-btn"
+                    id="submitBtn"
+                    hidden
+                >
+                    <%= editing ? 'Resubmit Application' : 'Submit Application' %>
+                </button>
+            </div>
+
+            <p class="seller-note">
+                <%= editing
+                    ? 'After resubmission, your application will be reviewed again by the administrator.'
+                    : 'Your application will be reviewed by the administrator before you can list products.' %>
+            </p>
+        </form>
+    </div>
+</main>
+
+<script>
+    const form = document.getElementById('sellerForm');
+    const steps = Array.from(document.querySelectorAll('.seller-form-step'));
+    const indicators = Array.from(
+        document.querySelectorAll('[data-step-indicator]')
+    );
+
+    const progressFill = document.getElementById('progressFill');
+    const backBtn = document.getElementById('backBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const submitBtn = document.getElementById('submitBtn');
+
+    let currentStep = 0;
+
+    const showStep = (step) => {
+        currentStep = step;
+
+        steps.forEach((section, index) => {
+            section.classList.toggle('active', index === step);
         });
 
-        backBtn.addEventListener('click', () => {
-            if (currentStep > 0) {
-                showStep(currentStep - 1);
-            }
+        indicators.forEach((indicator, index) => {
+            indicator.classList.toggle('active', index === step);
+            indicator.classList.toggle('completed', index < step);
         });
 
-        form.addEventListener('submit', (event) => {
-            if (!validateCurrentStep()) {
-                event.preventDefault();
+        progressFill.style.width =
+            `${(step / (steps.length - 1)) * 100}%`;
+
+        backBtn.hidden = step === 0;
+        nextBtn.hidden = step === steps.length - 1;
+        submitBtn.hidden = step !== steps.length - 1;
+    };
+
+    const validateCurrentStep = () => {
+        const fields = steps[currentStep].querySelectorAll(
+            'input, select, textarea'
+        );
+
+        for (const field of fields) {
+            if (!field.checkValidity()) {
+                field.reportValidity();
+                return false;
             }
-        });
+        }
 
-        showStep(0);
-    </script>
+        return true;
+    };
 
-    <%- include('../includes/end.ejs') %>
+    nextBtn.addEventListener('click', () => {
+        if (!validateCurrentStep()) return;
+
+        if (currentStep < steps.length - 1) {
+            showStep(currentStep + 1);
+        }
+    });
+
+    backBtn.addEventListener('click', () => {
+        if (currentStep > 0) {
+            showStep(currentStep - 1);
+        }
+    });
+
+    form.addEventListener('submit', (event) => {
+        if (!validateCurrentStep()) {
+            event.preventDefault();
+        }
+    });
+
+    showStep(0);
+</script>
+
+<%- include('../includes/end.ejs') %>

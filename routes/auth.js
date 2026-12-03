@@ -83,18 +83,24 @@ router.post(
             return true;
         }),
 
-    body('password')
-        .isLength({ min: 8 })
-        .withMessage('Password must be at least 8 characters long'),
+   body('password')
+    .isString()
+    .withMessage('Password must be valid text.')
+    .bail()
+    .matches(/^(?=.*[A-Za-z])(?=.*[0-9])[A-Za-z0-9]{8,128}$/)
+    .withMessage('Password must be at least 8 characters and contain both letters and numbers.'),
 
-    body('confirmPassword')
-        .custom((value, { req }) => {
-            if (value !== req.body.password) {
-                throw new Error('Passwords do not match');
-            }
+body('confirmPassword')
+    .isString()
+    .withMessage('Confirm password must be valid text.')
+    .bail()
+    .custom((value, { req }) => {
+        if (value !== req.body.password) {
+            throw new Error('Passwords do not match');
+        }
 
-            return true;
-        }),
+        return true;
+    }),
 
     authController.postSignup
 );
@@ -118,17 +124,32 @@ router.post('/login',
 
         return true;
     }),
-body('password', 'Password has to be valid')
-.isLength({min: 8})
-.isAlphanumeric()
-.trim(),
+body('password')
+    .isString()
+    .withMessage('Password must be valid text.')
+    .bail()
+    .matches(/^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{8,128}$/)
+    .withMessage('Password must be 8–128 characters and contain both letters and numbers only.'),
 authController.postLogin);
 router.get('/login', authController.getLogin);
 router.get('/complete', authController.getComplete);
 router.post('/otp', authController.postSendOtp);
 router.post('/verify-otp', authController.verifyOtp);
 router.post('/logout', authController.postLogout);
-router.post('/forgot-password', authController.postForgotPassword);
+router.post('/forgot-password',  body('email')
+    .trim()
+    .notEmpty()
+    .withMessage('Please enter your email ')
+    .bail()
+    .custom(value => {
+        const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+
+        if (!isEmail) {
+            throw new Error('Please enter a valid email ');
+        }
+
+        return true;
+    }), authController.postForgotPassword);
 
 router.get('/forgot-password', authController.getReset);
 

@@ -10,9 +10,9 @@ exports.getIndex = (req, res, next) => {
         .limit(perPage)
         .populate('userId')
         .then(products => {
-            res.render('shop/index', {
+            res.render('shop/', {
                 pageTitle: 'Shop',
-                path: '/index',
+                path: '/',
                 prods: products,
                 errorMessage: req.flash('error')[0]
             });
@@ -21,7 +21,7 @@ exports.getIndex = (req, res, next) => {
 };
 
 exports.getProducts = (req,res,next) => {
-    
+
 }
 
 exports.getAddProduct = (req,res,next) => {
@@ -31,3 +31,18 @@ exports.getAddProduct = (req,res,next) => {
     })
 }
 
+exports.getMyProduct = (req,res,next) => {
+
+}
+
+exports.getProfile = (req,res,next) => {
+     if (!req.user) {
+        return res.redirect('/login');
+    }
+
+    return res.render('shop/profile', {
+        path: '/profile',
+        pageTitle: 'Profile',
+        user: req.user
+    });
+}

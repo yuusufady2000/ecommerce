@@ -116,6 +116,20 @@ router.post(
     adminController.postBecomeSeller
 );
 
+
+router.get(
+    '/edit-seller',
+    isAuth,
+    adminController.getEditSeller
+);
+
+router.post(
+    '/edit-seller',
+    isAuth,
+    adminController.postEditRejectSeller
+);
+
+
 router.get(
     '/become-seller',
     isAuth,

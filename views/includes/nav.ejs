@@ -4,24 +4,25 @@
         <button>Menu</button>
         <nav>
           <ul>
-    <li><a href="/shop">Shop</a></li>
+    <li><a href="/">Shop</a></li>
     <li><a href="/products">Products</a></li>
 
     <% if (isAuthenticated) { %>
 
         <% if (isSeller) { %>
             <li><a href="/add-product">Add Product</a></li>
-            <li><a href="/">My Products</a></li>
+            <li><a href="/my-product">My Products</a></li>
         <% } else if (sellerStatus === 'pending') { %>
-            <li><a href="/notification">Application Pending</a></li>
         <% } else if (sellerStatus === 'rejected') { %>
-            <li><a href="/become-seller">Edit Seller Application</a></li>
+            <li><a href="/edit-seller">Edit Seller Application</a></li>
         <% } else { %>
             <li><a href="/become-seller">Become a Seller</a></li>
         <% } %>
-
+        <li>
+           <a href="/order"> Orders </a>
+        </li>
         <li class="nav-right">
-            <a href="/account">Account</a>
+            <a href="/profile">Account</a>
         </li>
 
         <li>

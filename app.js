@@ -2,7 +2,7 @@ require('dotenv').config();
 const express = require('express');
 const app = express();
 const mongoose = require('mongoose');
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 4000;
 const MONGODB_URL = process.env.MONGODB_URL;
 const path = require('path');
 const session = require("express-session");
@@ -142,8 +142,8 @@ app.use(shopRoutes);
 app.use(adminAuth);
 app.use(adminRoutes);
 
-app.get("/index", (req, res) => {
-    res.redirect("/index");
+app.get("/", (req, res) => {
+    res.redirect("/");
 });
 
 mongoose.connect(MONGODB_URL)

@@ -90,7 +90,7 @@ exports.postLogin = (req, res, next) => {
                             return next(err);
                         }
 
-                        return res.redirect('/index');
+                        return res.redirect('/');
                     });
                 });
         })

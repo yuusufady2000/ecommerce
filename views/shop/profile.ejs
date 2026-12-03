@@ -1,0 +1,356 @@
+
+<%- include("../includes/head.ejs") %>
+<link rel="stylesheet" href="/css/nav.css">
+<link rel="stylesheet" href="/css/profile.css">
+</head>
+
+<body>
+
+<%- include("../includes/nav.ejs") %>
+
+<main class="profile-page">
+
+    <div class="profile-page-heading">
+        <div>
+            <span class="profile-eyebrow">ACCOUNT CENTER</span>
+            <h1>My Account</h1>
+            <p>
+                Manage your profile, marketplace activity and account preferences.
+            </p>
+        </div>
+    </div>
+
+    <div class="profile-layout">
+
+        <!-- Sidebar -->
+        <aside class="profile-sidebar">
+
+            <div class="profile-sidebar-user">
+
+                <div class="profile-avatar">
+                    <%= user && user.name
+                        ? user.name.charAt(0).toUpperCase()
+                        : 'U' %>
+                </div>
+
+                <h2><%= user ? user.name : 'User' %></h2>
+
+                <p>
+                    @<%= user && user.userName
+                        ? user.userName
+                        : 'username' %>
+                </p>
+
+                <span class="profile-member-badge">
+                    Zeal Member
+                </span>
+
+            </div>
+
+            <nav class="profile-account-nav">
+
+                <span class="profile-nav-heading">ACCOUNT MENU</span>
+
+                <a href="/profile" class="profile-nav-link active">
+                    <span class="profile-nav-icon">▣</span>
+                    <span>My Profile</span>
+                    <span class="profile-nav-arrow">›</span>
+                </a>
+
+                <a href="/my-product" class="profile-nav-link">
+                    <span class="profile-nav-icon">▤</span>
+                    <span>My Products</span>
+                    <span class="profile-nav-arrow">›</span>
+                </a>
+
+                <a href="/order" class="profile-nav-link">
+                    <span class="profile-nav-icon">▧</span>
+                    <span>My Orders</span>
+                    <span class="profile-nav-arrow">›</span>
+                </a>
+
+                <a href="/notification" class="profile-nav-link">
+                    <span class="profile-nav-icon">♧</span>
+                    <span>Notifications</span>
+                    <span class="profile-nav-arrow">›</span>
+                </a>
+
+                <div class="profile-nav-divider"></div>
+
+                <span class="profile-nav-heading">PREFERENCES</span>
+
+                <a href="/setting" class="profile-nav-link">
+                    <span class="profile-nav-icon">⚙</span>
+                    <span>Settings</span>
+                    <span class="profile-nav-arrow">›</span>
+                </a>
+
+                <a href="/theme" class="profile-nav-link">
+                    <span class="profile-nav-icon">◐</span>
+                    <span>Appearance</span>
+                    <span class="profile-nav-arrow">›</span>
+                </a>
+
+                <a href="/support" class="profile-nav-link">
+                    <span class="profile-nav-icon">?</span>
+                    <span>Help & Support</span>
+                    <span class="profile-nav-arrow">›</span>
+                </a>
+
+                <div class="profile-nav-divider"></div>
+
+                <form action="/logout" method="POST" class="profile-logout-form">
+                    <input
+                        type="hidden"
+                        name="_csrf"
+                        value="<%= csrfToken %>">
+
+                    <button type="submit" class="profile-logout-button">
+                        <span class="profile-nav-icon">↪</span>
+                        <span>Logout</span>
+                    </button>
+                </form>
+
+            </nav>
+
+        </aside>
+
+        <!-- Main content -->
+        <section class="profile-content">
+
+            <!-- Welcome banner -->
+            <div class="profile-welcome-card">
+
+                <div class="profile-welcome-content">
+                    <span class="profile-welcome-label">
+                        YOUR ZEAL ACCOUNT
+                    </span>
+
+                    <h2>
+                        Welcome back,<br>
+                        <span>
+                            <%= user && user.name
+                                ? user.name.split(' ')[0]
+                                : 'User' %>
+                        </span>
+                    </h2>
+
+                    <p>
+                        Your account information and marketplace activity
+                        are all in one place.
+                    </p>
+                </div>
+
+                <div class="profile-welcome-decoration">
+                    <div class="profile-welcome-logo">
+                        <strong>ZEAL</strong>
+                        <small>MARKETPLACE</small>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Personal information -->
+            <section class="profile-panel">
+
+                <div class="profile-panel-heading">
+                    <div>
+                        <span class="profile-panel-label">PROFILE DETAILS</span>
+                        <h3>Personal Information</h3>
+                        <p>Your registered account information.</p>
+                    </div>
+
+                    <a href="/profile/edit" class="profile-edit-button">
+                        <span>✎</span>
+                        Edit Profile
+                    </a>
+                </div>
+
+                <div class="profile-details-grid">
+
+                    <div class="profile-detail-item">
+                        <span class="profile-detail-icon">♙</span>
+                        <div>
+                            <small>Full Name</small>
+                            <strong>
+                                <%= user && user.name
+                                    ? user.name
+                                    : 'Not provided' %>
+                            </strong>
+                        </div>
+                    </div>
+
+                    <div class="profile-detail-item">
+                        <span class="profile-detail-icon">@</span>
+                        <div>
+                            <small>Username</small>
+                            <strong>
+                                <%= user && user.userName
+                                    ? user.userName
+                                    : 'Not provided' %>
+                            </strong>
+                        </div>
+                    </div>
+
+                    <div class="profile-detail-item">
+                        <span class="profile-detail-icon">✉</span>
+                        <div>
+                            <small>Email Address</small>
+                            <strong>
+                                <%= user && user.email
+                                    ? user.email
+                                    : 'Not provided' %>
+                            </strong>
+                        </div>
+                    </div>
+
+                    <div class="profile-detail-item">
+                        <span class="profile-detail-icon">☎</span>
+                        <div>
+                            <small>Phone Number</small>
+                            <strong>
+                                <%= user && user.phoneNumber
+                                    ? user.phoneNumber
+                                    : 'Not provided' %>
+                            </strong>
+                        </div>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- Seller account -->
+            <section class="profile-panel">
+
+                <div class="profile-panel-heading">
+                    <div>
+                        <span class="profile-panel-label">SELLER CENTER</span>
+                        <h3>Seller Account</h3>
+                        <p>Manage your seller application and store.</p>
+                    </div>
+                </div>
+
+                <div class="profile-seller-card">
+
+                    <div class="profile-seller-info">
+
+                        <div class="profile-seller-icon">▣</div>
+
+                        <div>
+                            <h4>Seller Application</h4>
+
+                            <p>
+                                <% if (user && user.sellerStatus === 'approved') { %>
+                                    Your seller account is approved. You can manage your products.
+                                <% } else if (user && user.sellerStatus === 'pending') { %>
+                                    Your application is being reviewed by the Zeal team.
+                                <% } else if (user && user.sellerStatus === 'rejected') { %>
+                                    Your application was rejected. Review the reason below and resubmit.
+                                <% } else { %>
+                                    Apply to become a seller and start listing products.
+                                <% } %>
+                            </p>
+                        </div>
+
+                    </div>
+
+                    <span class="profile-status-badge <%= user && user.sellerStatus === 'approved'
+                        ? 'status-approved'
+                        : user && user.sellerStatus === 'pending'
+                        ? 'status-pending'
+                        : user && user.sellerStatus === 'rejected'
+                        ? 'status-rejected'
+                        : 'status-none' %>">
+
+                        <%= user && user.sellerStatus
+                            ? user.sellerStatus.charAt(0).toUpperCase() + user.sellerStatus.slice(1)
+                            : 'Not Applied' %>
+
+                    </span>
+
+                </div>
+
+                <% if (user && user.sellerStatus === 'rejected' && user.sellerRejectionReason) { %>
+
+                    <div class="profile-rejection-notice">
+                        <div class="profile-rejection-heading">
+                            <span class="profile-rejection-icon">!</span>
+                            <h4>Reason for rejection</h4>
+                        </div>
+
+                        <p><%= user.sellerRejectionReason %></p>
+
+                        <small>
+                            Please review this feedback before resubmitting your application.
+                        </small>
+                    </div>
+
+                <% } %>
+
+                <% if (user && user.sellerStatus === 'approved') { %>
+
+                    <a href="/seller/dashboard" class="profile-seller-action">
+                        Open Seller Dashboard
+                        <span>→</span>
+                    </a>
+
+                <% } else if (user && user.sellerStatus === 'pending') { %>
+
+                    <a href="/notification" class="profile-seller-action">
+                        View Application Updates
+                        <span>→</span>
+                    </a>
+
+                <% } else if (user && user.sellerStatus === 'rejected') { %>
+
+                    <a href="/edit-seller" class="profile-seller-action profile-resubmit-action">
+                        Edit & Resubmit Application
+                        <span>→</span>
+                    </a>
+
+                <% } else { %>
+
+                    <a href="/become-seller" class="profile-seller-action">
+                        Become a Seller
+                        <span>→</span>
+                    </a>
+
+                <% } %>
+
+            </section>
+
+            <!-- Quick access -->
+            <section class="profile-quick-access">
+
+                <a href="/my-product" class="profile-quick-card">
+                    <span class="profile-quick-icon">▤</span>
+
+                    <div>
+                        <h3>My Products</h3>
+                        <p>Manage your listings</p>
+                    </div>
+
+                    <span class="profile-quick-arrow">→</span>
+                </a>
+
+                <a href="/order" class="profile-quick-card">
+                    <span class="profile-quick-icon">▧</span>
+
+                    <div>
+                        <h3>My Orders</h3>
+                        <p>Track your purchases</p>
+                    </div>
+
+                    <span class="profile-quick-arrow">→</span>
+                </a>
+
+            </section>
+
+        </section>
+
+    </div>
+
+</main>
+
+<%- include("../includes/end.ejs") %>

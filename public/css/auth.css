@@ -104,22 +104,30 @@
     transform: translateY(0);
 }
 
+/* Error alert */
 .auth-alert {
     position: fixed;
     top: 25px;
     right: 25px;
     z-index: 9999;
-    width: min(400px, calc(100% - 40px));
+
+    width: min(400px, calc(100vw - 40px));
+    max-width: calc(100vw - 40px);
+
     display: flex;
     align-items: flex-start;
-    gap: 13px;
+    gap: 12px;
+
     padding: 18px;
     overflow: hidden;
+
     background: #ffffff;
     border: 1px solid #fecaca;
     border-left: 4px solid #dc2626;
     border-radius: 11px;
+
     box-shadow: 0 10px 35px rgba(15, 23, 42, 0.12);
+
     animation: alertSlide 0.35s ease;
     transition: opacity 0.3s ease, transform 0.3s ease;
 }
@@ -128,9 +136,11 @@
     width: 27px;
     height: 27px;
     flex-shrink: 0;
+
     display: flex;
     align-items: center;
     justify-content: center;
+
     background: #fee2e2;
     color: #dc2626;
     border-radius: 50%;
@@ -139,6 +149,8 @@
 
 .alert-content {
     flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 .alert-content h4 {
@@ -146,6 +158,8 @@
     color: #991b1b;
     font-size: 14px;
     font-weight: 700;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
 }
 
 .alert-content p {
@@ -153,10 +167,21 @@
     color: #64748b;
     font-size: 13px;
     line-height: 1.6;
+    overflow-wrap: anywhere;
 }
 
 .alert-close {
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    margin: -4px -5px 0 0;
     padding: 0;
+
     border: none;
     background: transparent;
     color: #94a3b8;
@@ -184,6 +209,7 @@
     transform: translateX(30px);
 }
 
+/* Alert animation */
 @keyframes alertSlide {
     from {
         opacity: 0;
@@ -206,7 +232,8 @@
     }
 }
 
-@media (max-width: 480px) {
+/* Tablet and mobile */
+@media (max-width: 600px) {
     .auth-container {
         min-height: calc(100vh - 65px);
         padding: 25px 16px;
@@ -218,7 +245,64 @@
     }
 
     .auth-alert {
-        top: 15px;
-        right: 15px;
+        top: 12px;
+        right: 12px;
+        left: 12px;
+
+        width: auto;
+        max-width: none;
+
+        padding: 15px 14px;
+        gap: 10px;
+
+        border-radius: 10px;
+    }
+
+    .alert-icon {
+        width: 25px;
+        height: 25px;
+    }
+
+    .alert-content h4 {
+        font-size: 13px;
+    }
+
+    .alert-content p {
+        font-size: 12px;
+        line-height: 1.5;
+    }
+
+    .alert-close {
+        width: 32px;
+        height: 32px;
+        font-size: 22px;
+    }
+}
+
+/* Very small phones */
+@media (max-width: 360px) {
+    .auth-container {
+        padding: 20px 12px;
+    }
+
+    .login-form {
+        padding: 25px 18px;
+    }
+
+    .auth-alert {
+        top: 8px;
+        right: 8px;
+        left: 8px;
+
+        padding: 12px 10px;
+        gap: 8px;
+    }
+
+    .alert-content h4 {
+        font-size: 12px;
+    }
+
+    .alert-content p {
+        font-size: 11px;
     }
 }

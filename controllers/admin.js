@@ -88,7 +88,7 @@ if (hasApplied) {
         'You have already submitted a seller application. Check your notification for '
     );
 
-    return res.redirect('/index');
+    return res.redirect('/');
 }
 
     const errorMessages = req.flash('error');
@@ -110,6 +110,230 @@ if (hasApplied) {
     });
 };
 
+exports.getEditSeller = (req,res,next) => {
+    if (!req.user) {
+        req.flash('error', 'Please sign in first.');
+        return res.redirect('/login');
+    }
+
+    if (
+        req.user.sellerStatus !== 'rejected' ||
+        !req.user.sellerApplication
+    ) {
+        req.flash('error', 'There is no rejected seller application to edit.');
+        return res.redirect('/');
+    }
+
+    const application = req.user.sellerApplication;
+
+    res.render('admin/become-seller', {
+        path: '/edit-seller',
+        pageTitle: 'Edit Seller Application',
+        isEdit: true,
+        rejectionReason: req.user.sellerRejectionReason || '',
+        errorMessage: null,
+        successMessage: null,
+        oldInput: {
+            name: application.name || '',
+            email: application.email || '',
+            phoneNumber: application.phoneNumber || '',
+            shopName: application.shopName || '',
+            category: application.category || '',
+            address: application.address || '',
+            city: application.city || '',
+            country: application.country || ''
+        }
+    });
+}
+
+exports.postEditRejectSeller = (req,res,next) => {
+    if (!req.user) {
+        req.flash('error', 'Please sign in first.');
+        return res.redirect('/login');
+    }
+
+    if (
+        req.user.sellerStatus !== 'rejected' ||
+        !req.user.sellerApplication
+    ) {
+        req.flash('error', 'There is no rejected seller application to edit.');
+        return res.redirect('/');
+    }
+
+       const name = String(req.body.name || '')
+        .trim()
+        .replace(/\s+/g, ' ');
+
+    const email = String(req.body.email || '')
+        .trim()
+        .toLowerCase();
+
+    const phoneNumber = String(req.body.phoneNumber || '')
+        .trim();
+
+    const shopName = String(req.body.shopName || '')
+        .trim()
+        .replace(/\s+/g, ' ');
+
+    const category = String(req.body.category || '').trim();
+    const address = String(req.body.address || '').trim();
+    const city = String(req.body.city || '').trim();
+    const country = String(req.body.country || '').trim();
+
+    const oldInput = {
+        name,
+        email,
+        phoneNumber,
+        shopName,
+        category,
+        address,
+        city,
+        country
+    };
+
+    const renderEditForm = (message) => {
+        return res.status(422).render('admin/become-seller', {
+            path: '/edit-seller',
+            pageTitle: 'Edit Seller Application',
+            isEdit: true,
+            rejectionReason: req.user.sellerRejectionReason || '',
+            errorMessage: message,
+            successMessage: null,
+            oldInput
+        });
+    };
+
+    if (
+        !name ||
+        !email ||
+        !phoneNumber ||
+        !shopName ||
+        !category ||
+        !address ||
+        !city ||
+        !country
+    ) {
+        return renderEditForm('Please complete all required fields.');
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        return renderEditForm('Please enter a valid email address.');
+    }
+
+    if (name.length > 100 || shopName.length > 100) {
+        return renderEditForm('Name and shop name must not exceed 100 characters.');
+    }
+
+    if (address.length > 250) {
+        return renderEditForm('Business address must not exceed 250 characters.');
+    }
+
+    const normalizeNigerianPhone = (phone) => {
+        let digits = String(phone || '').replace(/\D/g, '');
+
+        if (digits.startsWith('0') && digits.length === 11) {
+            digits = '234' + digits.slice(1);
+        } else if (digits.length === 10) {
+            digits = '234' + digits;
+        }
+
+        return digits;
+    };
+
+    const normalizedPhone = normalizeNigerianPhone(phoneNumber);
+
+    if (!/^234[789]\d{9}$/.test(normalizedPhone)) {
+        return renderEditForm('Please enter a valid Nigerian phone number.');
+    }
+
+    const activeApplications = {
+        _id: { $ne: req.user._id },
+        sellerStatus: { $in: ['pending', 'approved'] }
+    };
+
+    const escapedShopName = shopName.replace(
+        /[.*+?^${}()|[\]\\]/g,
+        '\\$&'
+    );
+
+    User.findOne({
+        ...activeApplications,
+        'sellerApplication.shopName': {
+            $regex: new RegExp('^' + escapedShopName + '$', 'i')
+        }
+    })
+        .then(existingShop => {
+            if (existingShop) {
+                return renderEditForm(
+                    'This shop name is already taken. Please choose another.'
+                );
+            }
+
+            return User.findOne({
+                ...activeApplications,
+                'sellerApplication.email': email
+            });
+        })
+        .then(existingEmail => {
+            if (res.headersSent) {
+                return;
+            }
+
+            if (existingEmail) {
+                return renderEditForm(
+                    'This email is already used by another seller application.'
+                );
+            }
+
+            return User.find({
+                ...activeApplications,
+                'sellerApplication.phoneNumber': { $exists: true }
+            })
+                .select('sellerApplication.phoneNumber')
+                .then(users => {
+                    const existingPhone = users.find(user => {
+                        return normalizeNigerianPhone(
+                            user.sellerApplication.phoneNumber
+                        ) === normalizedPhone;
+                    });
+
+                    if (existingPhone) {
+                        return renderEditForm(
+                            'This phone number is already used by another seller application.'
+                        );
+                    }
+
+                    req.user.sellerApplication = {
+                        name,
+                        email,
+                        phoneNumber: normalizedPhone,
+                        shopName,
+                        category,
+                        address,
+                        city,
+                        country
+                    };
+
+                    // Send the edited application back for review
+                    req.user.sellerStatus = 'pending';
+
+                    // Clear the previous rejection reason
+                    req.user.sellerRejectionReason = '';
+
+                    return req.user.save()
+                        .then(() => {
+                            req.flash(
+                                'success',
+                                'Your updated seller application has been resubmitted for review.'
+                            );
+
+                            return res.redirect('/');
+                        });
+                });
+        })
+        .catch(err => next(err));
+}
+
 exports.postApproveBecomeSeller = (req, res, next) => {
     User.findById(req.params.id)
         .then(user => {
@@ -128,31 +352,302 @@ exports.postApproveBecomeSeller = (req, res, next) => {
             return user.save()
                 .then(() => {
                     const name = user.sellerApplication.name || user.name;
-                    const email = user.sellerApplication.email || user.email;
+                    const email = user.email;
 
-                    sendMail({
-                        to: email,
-                        from: process.env.SENDGRID_EMAIL,
-                        subject: 'Seller Application Approved - Zeal Data',
-                        text: `Hello ${name}, your seller application has been approved. You can now start selling on Zeal Data.`,
-                        html: `
-                            <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto;">
-                                <h2>Seller Application Approved!</h2>
-                                <p>Hello ${name},</p>
-                                <p>
-                                    Congratulations! Your application to become
-                                    a seller on Zeal Data has been approved.
-                                </p>
-                                <p>You can now start listing your products.</p>
-                                <p>
-                                    <a href="${process.env.BASE_URL}/add-product">
-                                        Start Selling
-                                    </a>
-                                </p>
-                                <p>Thank you for joining Zeal Data.</p>
-                            </div>
-                        `
-                    })
+                 sendMail({
+    to: email,
+    from: process.env.SENDGRID_EMAIL,
+    subject: 'Your Seller Application Has Been Approved! | Zeal ',
+    text: `Hello ${name},
+
+Congratulations! Your seller application has been approved.
+
+Your Zeal Data seller account is now active. You can start adding products and managing your shop.
+
+Start selling now!!
+
+Thank you for choosing Zeal Data.
+
+The Zeal Team`,
+    html: `
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <title>Seller Application Approved</title>
+        </head>
+
+        <body style="
+            margin: 0;
+            padding: 0;
+            background-color: #f3f5f8;
+            font-family: Arial, Helvetica, sans-serif;
+            color: #1f2937;
+        ">
+
+            <table width="100%" cellpadding="0" cellspacing="0"
+                style="background-color: #f3f5f8; padding: 40px 15px;">
+
+                <tr>
+                    <td align="center">
+
+                        <table width="100%" cellpadding="0" cellspacing="0"
+                            style="
+                                max-width: 600px;
+                                background-color: #ffffff;
+                                border-radius: 12px;
+                                overflow: hidden;
+                                box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+                            ">
+
+                            <!-- Header -->
+                            <tr>
+                                <td align="center"
+                                    style="
+                                        background-color: #111827;
+                                        padding: 28px 20px;
+                                    ">
+
+                                    <h1 style="
+                                        margin: 0;
+                                        color: #ffffff;
+                                        font-size: 25px;
+                                        font-weight: 700;
+                                        letter-spacing: 1px;
+                                    ">
+                                        ZEAL <span style="color: #22c55e;">DATA</span>
+                                    </h1>
+
+                                    <p style="
+                                        margin: 8px 0 0;
+                                        color: #9ca3af;
+                                        font-size: 12px;
+                                        letter-spacing: 1.5px;
+                                    ">
+                                        YOUR MARKETPLACE. YOUR OPPORTUNITY.
+                                    </p>
+
+                                </td>
+                            </tr>
+
+                            <!-- Main Content -->
+                            <tr>
+                                <td style="padding: 40px 35px;">
+
+                                    <!-- Approval Icon -->
+                                    <div style="
+                                        width: 65px;
+                                        height: 65px;
+                                        line-height: 65px;
+                                        text-align: center;
+                                        background-color: #dcfce7;
+                                        border-radius: 50%;
+                                        margin: 0 auto 25px;
+                                        color: #16a34a;
+                                        font-size: 32px;
+                                    ">
+                                        &#10003;
+                                    </div>
+
+                                    <h2 style="
+                                        margin: 0 0 15px;
+                                        text-align: center;
+                                        font-size: 25px;
+                                        color: #111827;
+                                    ">
+                                        You're Approved!
+                                    </h2>
+
+                                    <p style="
+                                        text-align: center;
+                                        color: #16a34a;
+                                        font-size: 13px;
+                                        font-weight: bold;
+                                        letter-spacing: 1px;
+                                        margin: 0 0 30px;
+                                    ">
+                                        SELLER APPLICATION APPROVED
+                                    </p>
+
+                                    <p style="font-size: 15px; line-height: 1.8;">
+                                        Hello <strong>${name}</strong>,
+                                    </p>
+
+                                    <p style="
+                                        font-size: 15px;
+                                        line-height: 1.8;
+                                        color: #4b5563;
+                                    ">
+                                        Congratulations! We're pleased to inform
+                                        you that your application to become a seller
+                                        on <strong>Zeal Data</strong> has been
+                                        successfully approved.
+                                    </p>
+
+                                    <p style="
+                                        font-size: 15px;
+                                        line-height: 1.8;
+                                        color: #4b5563;
+                                    ">
+                                        Your seller account is now active. You can
+                                        start adding products, building your shop,
+                                        and reaching potential customers on our
+                                        marketplace.
+                                    </p>
+
+                                    <!-- Benefits -->
+                                    <table width="100%" cellpadding="0" cellspacing="0"
+                                        style="
+                                            background-color: #f9fafb;
+                                            border: 1px solid #e5e7eb;
+                                            border-radius: 8px;
+                                            margin: 25px 0;
+                                        ">
+                                        <tr>
+                                            <td style="padding: 20px;">
+
+                                                <p style="
+                                                    margin: 0 0 12px;
+                                                    font-size: 14px;
+                                                    font-weight: bold;
+                                                    color: #111827;
+                                                ">
+                                                    Here's what you can do next:
+                                                </p>
+
+                                                <p style="
+                                                    margin: 8px 0;
+                                                    font-size: 14px;
+                                                    color: #4b5563;
+                                                ">
+                                                    &#10003; Add your first product
+                                                </p>
+
+                                                <p style="
+                                                    margin: 8px 0;
+                                                    font-size: 14px;
+                                                    color: #4b5563;
+                                                ">
+                                                    &#10003; Manage your shop
+                                                </p>
+
+                                                <p style="
+                                                    margin: 8px 0 0;
+                                                    font-size: 14px;
+                                                    color: #4b5563;
+                                                ">
+                                                    &#10003; Start reaching customers
+                                                </p>
+
+                                            </td>
+                                        </tr>
+                                    </table>
+
+                                    <!-- CTA -->
+                                    <table width="100%" cellpadding="0" cellspacing="0">
+                                        <tr>
+                                            <td align="center" style="padding: 15px 0 25px;">
+
+                                                <a href="${process.env.BASE_URL}/add-product"
+                                                    style="
+                                                        display: inline-block;
+                                                        background-color: #16a34a;
+                                                        color: #ffffff;
+                                                        text-decoration: none;
+                                                        padding: 16px 35px;
+                                                        border-radius: 7px;
+                                                        font-size: 15px;
+                                                        font-weight: bold;
+                                                    ">
+                                                    Start Selling Now &#8594;
+                                                </a>
+
+                                            </td>
+                                        </tr>
+                                    </table>
+
+                                    <p style="
+                                        font-size: 14px;
+                                        line-height: 1.8;
+                                        color: #6b7280;
+                                    ">
+                                        We're excited to have you as part of our
+                                        growing seller community. We look forward
+                                        to seeing what you bring to the marketplace.
+                                    </p>
+
+                                    <p style="
+                                        font-size: 14px;
+                                        line-height: 1.8;
+                                        color: #374151;
+                                    ">
+                                        Best regards,<br>
+                                        <strong>The Zeal Data Team</strong>
+                                    </p>
+
+                                </td>
+                            </tr>
+
+                            <!-- Footer -->
+                            <tr>
+                                <td align="center"
+                                    style="
+                                        background-color: #f9fafb;
+                                        border-top: 1px solid #e5e7eb;
+                                        padding: 25px 20px;
+                                    ">
+
+                                    <p style="
+                                        margin: 0 0 8px;
+                                        color: #111827;
+                                        font-size: 14px;
+                                        font-weight: bold;
+                                    ">
+                                        ZEAL 
+                                    </p>
+
+                                    <p style="
+                                        margin: 0 0 12px;
+                                        color: #9ca3af;
+                                        font-size: 12px;
+                                        line-height: 1.7;
+                                    ">
+                                        Connecting buyers and sellers.<br>
+                                        Making online commerce easier.
+                                    </p>
+
+                                    <p style="
+                                        margin: 0;
+                                        color: #9ca3af;
+                                        font-size: 11px;
+                                    ">
+                                        &copy; ${new Date().getFullYear()} Zeal Data.
+                                        All rights reserved.
+                                    </p>
+
+                                    <p style="
+                                        margin: 12px 0 0;
+                                        color: #9ca3af;
+                                        font-size: 11px;
+                                    ">
+                                        This is an automated email.
+                                        Please do not reply directly.
+                                    </p>
+
+                                </td>
+                            </tr>
+
+                        </table>
+
+                    </td>
+                </tr>
+            </table>
+
+        </body>
+        </html>
+    `
+})
                     .then(() => {
                         console.log('Seller approval email sent.');
                     })
@@ -176,29 +671,156 @@ exports.postApproveBecomeSeller = (req, res, next) => {
         });
 };
 
-exports.postRejectBecomeSeller = (req,res,next) => {
+
+exports.postRejectBecomeSeller = (req, res, next) => {
     const userId = req.params.id;
 
+    const rejectReason = String(req.body.rejectReason || '')
+        .trim();
+
+    if (rejectReason.length < 5 || rejectReason.length > 500) {
+        req.flash(
+            'error',
+            'Rejection message must be between 5 and 500 characters.'
+        );
+
+        return res.redirect(`/admin/sellerApplication/${userId}`);
+    }
+
     User.findById(userId)
-    .then(user => {
-        if(!user) {
-             req.flash('error', 'User not found.');
-                return res.redirect('/admin/sellerApplication');
-        }
-              if (user.sellerStatus !== 'pending') {
-                req.flash('error', 'This seller application is not pending.');
+        .then(user => {
+            if (!user) {
+                req.flash('error', 'User not found.');
                 return res.redirect('/admin/sellerApplication');
             }
 
+            if (user.sellerStatus !== 'pending') {
+                req.flash(
+                    'error',
+                    'This seller application is not pending.'
+                );
+
+                return res.redirect('/admin/sellerApplication');
+            }
+
+            // Save rejection status and reason
             user.sellerStatus = 'rejected';
+            user.sellerRejectionReason = rejectReason;
+
             return user.save()
-              .then(() => {
-                    req.flash('success', 'Seller application rejected successfully.');
-                    res.redirect('/admin/sellerApplication');
+                .then(() => {
+                    const name =
+                        user.sellerApplication.name || user.name;
+
+                    const email = user.email;
+
+                    // Escape the rejection message before inserting it into HTML
+                    const safeReason = rejectReason
+                        .replace(/&/g, '&amp;')
+                        .replace(/</g, '&lt;')
+                        .replace(/>/g, '&gt;')
+                        .replace(/"/g, '&quot;')
+                        .replace(/'/g, '&#39;')
+                        .replace(/\n/g, '<br>');
+
+                    return sendMail({
+                        to: email,
+                        from: process.env.SENDGRID_EMAIL,
+                        subject: 'Seller Application Update - Zeal Data',
+
+                        text: `
+Hello ${name},
+
+Unfortunately, your seller application for ${
+                            user.sellerApplication.shopName || 'your shop'
+                        } has been rejected.
+
+Reason:
+${rejectReason}
+
+You can review the reason and update your application if resubmission is available.
+
+Thank you,
+Zeal Data
+                        `,
+
+                        html: `
+                            <div style="
+                                font-family: Arial, sans-serif;
+                                max-width: 600px;
+                                margin: 0 auto;
+                                padding: 25px;
+                                color: #1f2937;
+                                line-height: 1.7;
+                            ">
+                                <h2 style="color: #dc2626;">
+                                    Seller Application Update
+                                </h2>
+
+                                <p>Hello ${name},</p>
+
+                                <p>
+                                    Unfortunately, your seller application
+                                    for <strong>${
+                                        user.sellerApplication.shopName ||
+                                        'your shop'
+                                    }</strong>
+                                    has been rejected.
+                                </p>
+
+                                <div style="
+                                    background: #fef2f2;
+                                    border: 1px solid #fecaca;
+                                    border-radius: 8px;
+                                    padding: 16px;
+                                    margin: 20px 0;
+                                ">
+                                    <h3 style="
+                                        margin-top: 0;
+                                        color: #b91c1c;
+                                    ">
+                                        Reason for rejection
+                                    </h3>
+
+                                    <p style="margin-bottom: 0;">
+                                        ${safeReason}
+                                    </p>
+                                </div>
+
+                                <p>
+                                    Please review the reason above.
+                                    You may update and resubmit your
+                                    application if resubmission is available.
+                                </p>
+
+                                <p>
+                                    Thank you,<br>
+                                    <strong>Zeal Data</strong>
+                                </p>
+                            </div>
+                        `
+                    })
+                    .then(() => {
+                        console.log('Seller rejection email sent.');
+                    })
+                    .catch(error => {
+                        console.error(
+                            'Seller rejection email failed:',
+                            error.message
+                        );
+                    })
+                    .then(() => {
+                        req.flash(
+                            'success',
+                            'Seller application rejected. The rejection reason has been saved.'
+                        );
+
+                        return res.redirect('/admin/sellerApplication');
+                    });
                 });
-    })
+        })
         .catch(err => {
-            console.log(err);
+            console.error(err);
             next(err);
         });
 };
@@ -351,7 +973,7 @@ exports.postBecomeSeller = (req, res, next) => {
                                 'Your seller application has been successfully submitted. We will get back to you in two business days. '
                             );
 
-                            res.redirect('/index');
+                            res.redirect('/');
                         });
                 });
         })
@@ -361,7 +983,7 @@ exports.postBecomeSeller = (req, res, next) => {
 exports.postAddProduct = (req, res, next) => {
     if (!req.user || req.user.sellerStatus !== 'approved') {
         req.flash('error', 'You must be an approved seller to post products.');
-        return res.redirect('/index');
+        return res.redirect('/');
     }
 
     const title = req.body.title;
@@ -435,7 +1057,7 @@ exports.postAddProduct = (req, res, next) => {
     product.save()
         .then(() => {
             req.flash('success', 'Your product has been posted successfully.');
-            res.redirect('/index');
+            res.redirect('/');
         })
         .catch(err => next(err));
 };
