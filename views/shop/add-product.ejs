@@ -1,3 +1,4 @@
+
 <%- include('../includes/head.ejs') %>
 <link rel="stylesheet" href="/css/add-product.css">
 </head>
@@ -5,6 +6,17 @@
 <body>
 
 <%
+    const isEditing = typeof editing !== 'undefined' && editing === true;
+    const currentProduct = typeof product !== 'undefined' && product ? product : {};
+
+    const currentAttributes = currentProduct.attributes instanceof Map
+        ? Object.fromEntries(currentProduct.attributes)
+        : (currentProduct.attributes || {});
+
+    const currentFeatures = Array.isArray(currentProduct.additionalFeatures)
+        ? currentProduct.additionalFeatures
+        : [];
+
     const hasSuccess = typeof successMessage !== 'undefined' && !!successMessage;
     const hasError = typeof errorMessage !== 'undefined' && !!errorMessage;
     const validationErrors = typeof errors !== 'undefined' && Array.isArray(errors) ? errors : [];
@@ -18,15 +30,19 @@
 
     <div class="product-heading">
         <span class="product-label">SELLER CENTRE</span>
-        <h1>Post a Product</h1>
-        <p>Provide accurate information about the product you want to sell.</p>
+        <h1><%= isEditing ? 'Edit Product' : 'Post a Product' %></h1>
+        <p>
+            <%= isEditing
+                ? 'Update your product information and save your changes.'
+                : 'Provide accurate information about the product you want to sell.' %>
+        </p>
     </div>
 
     <% if (hasError) { %>
         <div class="form-alert error-alert" role="alert">
             <span class="alert-icon">&#9888;</span>
             <div>
-                <strong>Unable to submit product</strong>
+                <strong>Unable to <%= isEditing ? 'update' : 'post' %> product</strong>
                 <p><%= errorMessage %></p>
             </div>
         </div>
@@ -58,6 +74,7 @@
         </div>
 
         <div class="progress">
+
             <div class="progress-step active">
                 <span class="step-number">1</span>
                 <span class="step-name">Information</span>
@@ -72,11 +89,17 @@
                 <span class="step-number">3</span>
                 <span class="step-name">Preview</span>
             </div>
+
         </div>
 
     </div>
 
-    <form action="/add-product" method="POST" id="productForm" novalidate>
+    <form
+        action="<%= isEditing ? '/admin/edit-product/' + currentProduct._id : '/admin/add-product' %>"
+        method="POST"
+        id="productForm"
+        novalidate
+    >
 
         <input type="hidden" name="_csrf" value="<%= csrfToken %>">
 
@@ -93,36 +116,47 @@
             </div>
 
             <div class="form-group">
+
                 <label for="title">Product Title <span>*</span></label>
+
                 <input
                     type="text"
                     name="title"
                     id="title"
                     maxlength="120"
                     placeholder="e.g. Samsung Galaxy S24 Ultra"
+                    value="<%= currentProduct.title || '' %>"
                     required
                 >
+
                 <small class="field-hint">Use a clear title that describes your product.</small>
                 <small class="field-error"></small>
+
             </div>
 
             <div class="form-group">
+
                 <label for="description">Product Description <span>*</span></label>
+
                 <textarea
                     name="description"
                     id="description"
                     rows="5"
                     placeholder="Describe your product, its features, condition and other important information..."
                     required
-                ></textarea>
+                ><%= currentProduct.description || '' %></textarea>
+
                 <small class="field-hint">Give buyers enough information to understand what you are selling.</small>
                 <small class="field-error"></small>
+
             </div>
 
             <div class="form-row">
 
                 <div class="form-group">
+
                     <label for="price">Price (₦) <span>*</span></label>
+
                     <input
                         type="number"
                         name="price"
@@ -130,77 +164,136 @@
                         min="1"
                         step="0.01"
                         placeholder="e.g. 450000"
+                        value="<%= currentProduct.price ?? '' %>"
                         required
                     >
+
                     <small class="field-error"></small>
+
                 </div>
 
                 <div class="form-group">
+
                     <label for="isNegotiable">Negotiable?</label>
+
                     <select name="isNegotiable" id="isNegotiable">
-                        <option value="false">No</option>
-                        <option value="true">Yes</option>
+
+                        <option value="false"
+                            <%= currentProduct.isNegotiable === true ? '' : 'selected' %>>
+                            No
+                        </option>
+
+                        <option value="true"
+                            <%= currentProduct.isNegotiable === true ? 'selected' : '' %>>
+                            Yes
+                        </option>
+
                     </select>
+
                 </div>
 
             </div>
 
             <div class="form-group">
+
                 <label for="category">Category <span>*</span></label>
+
                 <select name="category" id="category" required>
+
                     <option value="">Select category</option>
-                    <option value="Vehicles">Vehicles</option>
-                    <option value="Property">Property</option>
-                    <option value="Phones & Tablets">Phones & Tablets</option>
-                    <option value="Electronics">Electronics</option>
-                    <option value="Home/Furniture/Appliances">Home/Furniture/Appliances</option>
-                    <option value="Repair/Construction">Repair/Construction</option>
-                    <option value="Commercial Equipment/Tools">Commercial Equipment/Tools</option>
-                    <option value="Leisure">Leisure</option>
-                    <option value="Babies/Kids">Babies/Kids</option>
-                    <option value="Food/Agriculture/Farming">Food/Agriculture/Farming</option>
-                    <option value="Animals/Pets">Animals/Pets</option>
+
+                    <% const categoryOptions = [
+                        'Vehicles',
+                        'Property',
+                        'Phones & Tablets',
+                        'Electronics',
+                        'Home/Furniture/Appliances',
+                        'Repair/Construction',
+                        'Commercial Equipment/Tools',
+                        'Leisure',
+                        'Babies/Kids',
+                        'Food/Agriculture/Farming',
+                        'Animals/Pets'
+                    ]; %>
+
+                    <% categoryOptions.forEach(category => { %>
+
+                        <option
+                            value="<%= category %>"
+                            <%= currentProduct.category === category ? 'selected' : '' %>
+                        >
+                            <%= category %>
+                        </option>
+
+                    <% }) %>
+
                 </select>
+
                 <small class="field-error"></small>
+
             </div>
 
             <div class="form-group">
+
                 <label for="subcategory">Subcategory <span>*</span></label>
+
                 <select name="subcategory" id="subcategory" required disabled>
                     <option value="">Select subcategory</option>
                 </select>
+
                 <small class="field-error"></small>
+
             </div>
 
             <div class="form-row">
 
                 <div class="form-group">
+
                     <label for="condition">Product Condition <span>*</span></label>
+
                     <select name="condition" id="condition" required>
+
                         <option value="">Select condition</option>
-                        <option value="brand-new">Brand new</option>
-                        <option value="used">Used</option>
+
+                        <option value="brand-new"
+                            <%= currentProduct.condition === 'brand-new' ? 'selected' : '' %>>
+                            Brand new
+                        </option>
+
+                        <option value="used"
+                            <%= currentProduct.condition === 'used' ? 'selected' : '' %>>
+                            Used
+                        </option>
+
                     </select>
+
                     <small class="field-error"></small>
+
                 </div>
 
                 <div class="form-group">
+
                     <label for="phoneNumber">Contact Phone Number <span>*</span></label>
+
                     <input
                         type="tel"
                         name="phoneNumber"
                         id="phoneNumber"
                         placeholder="e.g. 08012345678"
+                        value="<%= currentProduct.phoneNumber || '' %>"
                         required
                     >
+
                     <small class="field-hint">Enter the phone number buyers can use to contact you.</small>
                     <small class="field-error"></small>
+
                 </div>
 
             </div>
 
             <div class="form-buttons">
                 <span></span>
+
                 <button type="button" class="next-btn">
                     Continue <span>&rarr;</span>
                 </button>
@@ -222,21 +315,25 @@
             </div>
 
             <div class="dynamic-section">
+
                 <h3>Product Specifications</h3>
                 <p>These fields depend on the category and subcategory you selected.</p>
 
                 <div id="dynamicFields"></div>
+
             </div>
 
             <div class="additional-section">
 
                 <div class="additional-heading">
+
                     <div>
                         <h3>Additional Features</h3>
                         <p>Add any other features that make your product special.</p>
                     </div>
 
                     <span class="optional-label">Optional</span>
+
                 </div>
 
                 <div id="featuresContainer"></div>
@@ -248,6 +345,7 @@
             </div>
 
             <div class="form-buttons">
+
                 <button type="button" class="prev-btn">
                     &larr; Back
                 </button>
@@ -255,6 +353,7 @@
                 <button type="button" class="next-btn">
                     Continue &rarr;
                 </button>
+
             </div>
 
         </section>
@@ -288,14 +387,14 @@
                 </button>
 
                 <button type="submit" class="submit-btn" id="submitProduct">
-                    <span>Publish Product</span>
+                    <%= isEditing ? 'Update Product' : 'Add Product' %>
                     <span>&#10003;</span>
                 </button>
 
             </div>
 
             <p class="submit-note">
-                By publishing, you confirm that the information provided is accurate.
+                By submitting, you confirm that the information provided is accurate.
             </p>
 
         </section>
@@ -310,6 +409,7 @@
 <% if (hasSuccess) { %>
 
     <div class="result-modal-overlay" id="successModal">
+
         <div class="result-modal success-modal" role="dialog" aria-modal="true" aria-labelledby="successTitle">
 
             <button type="button" class="modal-close" aria-label="Close">
@@ -322,26 +422,32 @@
 
             <span class="result-label success-label">SUCCESS</span>
 
-            <h2 id="successTitle">Product Published!</h2>
+            <h2 id="successTitle">
+                <%= isEditing ? 'Product Updated!' : 'Product Published!' %>
+            </h2>
 
             <p><%= successMessage %></p>
 
             <div class="result-modal-actions">
-                <a href="/my-products" class="modal-primary-btn">
+
+                <a href="/my-product" class="modal-primary-btn">
                     View My Products
                 </a>
 
                 <a href="/" class="modal-secondary-btn">
                     Back to Marketplace
                 </a>
+
             </div>
 
         </div>
+
     </div>
 
 <% } else if (showErrorModal) { %>
 
     <div class="result-modal-overlay" id="errorModal">
+
         <div class="result-modal error-modal" role="alertdialog" aria-modal="true" aria-labelledby="errorTitle">
 
             <button type="button" class="modal-close" aria-label="Close">
@@ -354,13 +460,16 @@
 
             <span class="result-label error-label">SUBMISSION FAILED</span>
 
-            <h2 id="errorTitle">Unable to Publish Product</h2>
+            <h2 id="errorTitle">
+                Unable to <%= isEditing ? 'Update' : 'Publish' %> Product
+            </h2>
 
             <p>
                 <%= hasError ? errorMessage : 'Please review the validation errors and try again.' %>
             </p>
 
             <div class="result-modal-actions">
+
                 <button type="button" class="modal-primary-btn" id="tryAgainBtn">
                     Review and Try Again
                 </button>
@@ -368,18 +477,31 @@
                 <a href="/" class="modal-secondary-btn">
                     Back to Marketplace
                 </a>
+
             </div>
 
         </div>
+
     </div>
 
 <% } %>
 
 
+<!-- PRODUCT DATA FROM SERVER -->
+
 <script>
-    /* =====================================
-       CATEGORY AND SUBCATEGORY DATA
-    ====================================== */
+    const isEditing = <%- JSON.stringify(isEditing) %>;
+
+    const existingProduct = <%- JSON.stringify({
+        category: currentProduct.category || '',
+        subcategory: currentProduct.subcategory || '',
+        attributes: currentAttributes,
+        additionalFeatures: currentFeatures
+    }).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026') %>;
+</script>
+
+
+<script>
 
     const categories = {
 
@@ -473,31 +595,48 @@
 
 
     /* =====================================
-       CATEGORY CHANGE
+       CATEGORY AND SUBCATEGORY
     ====================================== */
 
-    categoryInput.addEventListener('change', function () {
+    function populateSubcategories(selectedSubcategory = '') {
+
+        const selectedCategory = categoryInput.value;
 
         subcategoryInput.innerHTML = '<option value="">Select subcategory</option>';
         subcategoryInput.disabled = true;
         dynamicFields.innerHTML = '';
 
-        const selectedCategory = categories[this.value];
+        const categoryData = categories[selectedCategory];
 
-        if (!selectedCategory) return;
+        if (!categoryData) return;
 
-        Object.keys(selectedCategory).forEach(subcategory => {
+        Object.keys(categoryData).forEach(subcategory => {
 
             const option = document.createElement('option');
 
             option.value = subcategory;
             option.textContent = subcategory;
 
+            if (subcategory === selectedSubcategory) {
+                option.selected = true;
+            }
+
             subcategoryInput.appendChild(option);
 
         });
 
         subcategoryInput.disabled = false;
+
+        if (selectedSubcategory && categoryData[selectedSubcategory]) {
+            generateDynamicFields();
+        }
+
+    }
+
+
+    categoryInput.addEventListener('change', function () {
+
+        populateSubcategories();
 
         clearFieldError(categoryInput);
         clearFieldError(subcategoryInput);
@@ -506,14 +645,14 @@
 
 
     /* =====================================
-       SUBCATEGORY CHANGE
+       DYNAMIC SPECIFICATION FIELDS
     ====================================== */
 
-    subcategoryInput.addEventListener('change', function () {
+    function generateDynamicFields() {
 
         dynamicFields.innerHTML = '';
 
-        const fields = categories[categoryInput.value]?.[this.value] || [];
+        const fields = categories[categoryInput.value]?.[subcategoryInput.value] || [];
 
         if (fields.length === 0) return;
 
@@ -532,6 +671,10 @@
 
             const name = field.toLowerCase().replace(/[^a-z0-9]+/g, '_');
 
+            const existingValue = existingProduct.attributes
+                ? existingProduct.attributes[name]
+                : '';
+
             label.textContent = field;
 
             label.setAttribute('for', `attribute_${name}`);
@@ -545,6 +688,7 @@
             input.name = `attributes[${name}]`;
             input.id = `attribute_${name}`;
             input.placeholder = `Enter ${field.toLowerCase()}`;
+            input.value = existingValue ?? '';
             input.required = true;
 
             const error = document.createElement('small');
@@ -554,7 +698,18 @@
 
             dynamicFields.appendChild(wrapper);
 
+            input.addEventListener('input', function () {
+                clearFieldError(this);
+            });
+
         });
+
+    }
+
+
+    subcategoryInput.addEventListener('change', function () {
+
+        generateDynamicFields();
 
         clearFieldError(subcategoryInput);
 
@@ -562,10 +717,23 @@
 
 
     /* =====================================
+       RESTORE SAVED PRODUCT INFORMATION
+    ====================================== */
+
+    if (isEditing && existingProduct.category) {
+
+        categoryInput.value = existingProduct.category;
+
+        populateSubcategories(existingProduct.subcategory);
+
+    }
+
+
+    /* =====================================
        ADDITIONAL FEATURES
     ====================================== */
 
-    document.getElementById('addFeature').addEventListener('click', function () {
+    function addFeature(value = '') {
 
         const wrapper = document.createElement('div');
         wrapper.className = 'feature-input-row';
@@ -575,6 +743,7 @@
         input.type = 'text';
         input.name = 'additionalFeatures[]';
         input.placeholder = 'e.g. Sunroof, Bluetooth, Warranty';
+        input.value = value;
         input.setAttribute('aria-label', 'Additional product feature');
 
         const remove = document.createElement('button');
@@ -591,9 +760,29 @@
 
         featuresContainer.appendChild(wrapper);
 
-        input.focus();
+    }
+
+
+    document.getElementById('addFeature').addEventListener('click', function () {
+
+        addFeature();
+
+        const inputs = featuresContainer.querySelectorAll('input');
+
+        inputs[inputs.length - 1].focus();
 
     });
+
+
+    // Restore saved additional features when editing.
+
+    if (isEditing && Array.isArray(existingProduct.additionalFeatures)) {
+
+        existingProduct.additionalFeatures.forEach(feature => {
+            addFeature(feature);
+        });
+
+    }
 
 
     /* =====================================
@@ -661,7 +850,10 @@
 
             }
 
-            if (input.type === 'number' && (!Number.isFinite(Number(input.value)) || Number(input.value) <= 0)) {
+            if (
+                input.type === 'number' &&
+                (!Number.isFinite(Number(input.value)) || Number(input.value) <= 0)
+            ) {
 
                 showFieldError(input, 'Enter a valid amount greater than zero.');
 
@@ -814,13 +1006,13 @@
         const formData = new FormData(form);
         const preview = document.getElementById('productPreview');
 
-        const title = formData.get('title');
-        const description = formData.get('description');
-        const price = Number(formData.get('price'));
-        const category = formData.get('category');
-        const subcategory = formData.get('subcategory');
-        const condition = formData.get('condition');
-        const phoneNumber = formData.get('phoneNumber');
+        const title = formData.get('title') || '';
+        const description = formData.get('description') || '';
+        const price = Number(formData.get('price') || 0);
+        const category = formData.get('category') || '';
+        const subcategory = formData.get('subcategory') || '';
+        const condition = formData.get('condition') || '';
+        const phoneNumber = formData.get('phoneNumber') || '';
 
         const negotiable = formData.get('isNegotiable') === 'true';
 
@@ -875,7 +1067,9 @@
                 <div class="preview-product-icon">&#128230;</div>
 
                 <div class="preview-title-area">
-                    <span class="preview-status">Ready to publish</span>
+                    <span class="preview-status">
+                        ${isEditing ? 'Ready to update' : 'Ready to publish'}
+                    </span>
                     <h3>${escapeHTML(title)}</h3>
                 </div>
 
@@ -959,7 +1153,10 @@
         const submitButton = document.getElementById('submitProduct');
 
         submitButton.disabled = true;
-        submitButton.innerHTML = '<span>Publishing...</span>';
+
+        submitButton.innerHTML = isEditing
+            ? '<span>Updating Product...</span>'
+            : '<span>Publishing...</span>';
 
     });
 

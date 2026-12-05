@@ -140,7 +140,7 @@ app.use((req, res, next) => {
 app.use(authController);
 app.use(shopRoutes);
 app.use(adminAuth);
-app.use(adminRoutes);
+app.use('/admin',adminRoutes);
 
 app.get("/", (req, res) => {
     res.redirect("/");

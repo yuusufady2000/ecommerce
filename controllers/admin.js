@@ -18,6 +18,35 @@ exports.getProduct = (req, res, next) => {
         .catch(err => next(err));
 };
 
+exports.getEditProduct = (req, res, next) => {
+    const prodId = req.params.productId;
+
+    Product.findOne({
+        _id: prodId,
+        userId: req.user._id
+    })
+    .then(product => {
+        if (!product) {
+            req.flash('error', 'Product not found or you do not have permission to edit it.');
+            return res.redirect('/my-product');
+        }
+
+        // Clear any old success message
+        req.flash('success');
+
+        res.render('shop/add-product', {
+            pageTitle: 'Edit Product',
+            path: '/edit-product',
+            editing: true,
+            product: product,
+            errorMessage: null,
+            successMessage: null,
+            errors: []
+        });
+    })
+    .catch(err => next(err));
+};
+
 exports.getSellerApplication = (req, res, next) => {
     User.find({
     sellerStatus: { $in: ['pending', 'approved', 'rejected'] }
@@ -979,6 +1008,135 @@ exports.postBecomeSeller = (req, res, next) => {
         })
         .catch(err => next(err));
 };
+
+exports.postEditProduct = (req,res,next) => {
+     
+        if (!req.user || req.user.sellerStatus !== 'approved') {
+        req.flash('error', 'You must be an approved seller to edit products.');
+        return res.redirect('/add-product');
+    }
+
+    const prodId = req.params.productId;
+
+    const title = String(req.body.title || '').trim();
+    const price = Number(req.body.price);
+    const description = String(req.body.description || '').trim();
+    const phoneNumber = String(req.body.phoneNumber || '').trim();
+    const category = String(req.body.category || '').trim();
+    const subcategory = String(req.body.subcategory || '').trim();
+    const condition = String(req.body.condition || '').trim();
+    const isNegotiable = req.body.isNegotiable === 'on';
+
+    let attributes = req.body.attributes || {};
+    let additionalFeatures = req.body.additionalFeatures || [];
+
+    // Check validation errors
+    const errors = validationResult(req);
+
+    if (!errors.isEmpty()) {
+        return res.status(422).render('shop/add-product', {
+            pageTitle: 'Edit Product',
+            path: '/edit-product',
+            errorMessage: errors.array()[0].msg,
+            editing: true,
+            hasError: true,
+            product: {
+                _id: prodId,
+                title,
+                price: req.body.price,
+                description,
+                phoneNumber,
+                category,
+                subcategory,
+                condition,
+                isNegotiable,
+                attributes,
+                additionalFeatures
+            }
+        });
+    }
+
+    // Validate attributes
+    if (
+        typeof attributes !== 'object' ||
+        attributes === null ||
+        Array.isArray(attributes)
+    ) {
+        req.flash('error', 'Invalid product attributes.');
+        return res.redirect('/edit-product/' + prodId);
+    }
+
+    // Validate additional features
+    if (!Array.isArray(additionalFeatures)) {
+        additionalFeatures = [additionalFeatures];
+    }
+
+    additionalFeatures = additionalFeatures
+        .map(feature => String(feature).trim())
+        .filter(feature => feature.length > 0);
+
+    // Validate required fields
+    if (
+        !title ||
+        !description ||
+        !phoneNumber ||
+        !category ||
+        !subcategory ||
+        !condition ||
+        !Number.isFinite(price) ||
+        price <= 0
+    ) {
+        req.flash('error', 'Please complete all required fields and enter a valid price.');
+        return res.redirect('/edit-product/' + prodId);
+    }
+
+    // Clean attributes
+    const cleanedAttributes = {};
+
+    Object.keys(attributes).forEach(key => {
+        const cleanKey = String(key).trim();
+        const cleanValue = String(attributes[key] || '').trim();
+
+        if (cleanKey && cleanValue) {
+            cleanedAttributes[cleanKey] = cleanValue;
+        }
+    });
+
+    Product.findOne({
+         _id: prodId,
+        userId: req.user._id
+    })
+    .then(product => {
+        if(!product) {
+            req.flash('error', 'Product not found or you do not have permission to edit this product.');
+            return res.redirect('/my-product');
+        }
+        product.title = title;
+        product.price = price;
+        product.description = description;
+        product.phoneNumber = phoneNumber;
+        product.category = category;
+        product.subcategory = subcategory;
+        product.condition = condition;
+        product.isNegotiable = isNegotiable;
+        product.attributes = cleanedAttributes;
+        product.additionalFeatures = additionalFeatures;
+        return product.save();
+    })
+    .then(() => {
+        req.flash('success', 'Product updated successfully.');
+        return res.redirect('/add-product')
+    })
+   
+       
+    
+    .catch(err => {
+        console.error('Error updating product:', err);
+        req.flash('error', 'An error occurred while updating the product.');
+        res.redirect('/my-product');
+    });
+
+}
 
 exports.postAddProduct = (req, res, next) => {
     if (!req.user || req.user.sellerStatus !== 'approved') {

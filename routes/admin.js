@@ -18,37 +18,35 @@ router.post(
 );
 
 router.get(
-    '/admin/submittedProduct',
-    Auth.isAdmin,
-    adminController.getProduct
-);
-
-router.get(
-    '/admin/product/:productId',
+    '/product/:productId',
     Auth.isAdmin,
     adminController.getProductDetails
 );
 
+router.post( '/edit-product/:productId', isAuth, isSeller, adminController.postEditProduct);
+
+router.get('/edit-product/:productId', isAuth, isSeller, adminController.getEditProduct);
+
 router.get(
-    '/admin/sellerApplication',
+    '/sellerApplication',
     Auth.isAdmin,
     adminController.getSellerApplication
 );
 
 router.get(
-    '/admin/sellerApplication/:id',
+    '/sellerApplication/:id',
     Auth.isAdmin,
     adminController.getSellerApplicationDetails
 );
 
 router.post(
-    '/admin/sellerApplication/:id/approve',
+    '/sellerApplication/:id/approve',
     Auth.isAdmin,
     adminController.postApproveBecomeSeller
 );
 
 router.post(
-    '/admin/sellerApplication/:id/reject',
+    '/sellerApplication/:id/reject',
    Auth.isAdmin,
     adminController.postRejectBecomeSeller
 );

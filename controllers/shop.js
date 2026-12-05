@@ -21,16 +21,43 @@ exports.getIndex = (req, res, next) => {
 };
 
 exports.getProducts = (req,res,next) => {
+    const userId = req.user ? req.user._id : null;
+    Product.find({ userId: userId })
+        .sort({ createdAt: -1 })
+        .then(products => {
+            res.render('shop/products', {
+                pageTitle: 'Products',
+                path: '/products',
+                prods: products
+            });
+        })
+        .catch(err => next(err));
+};
 
+exports.getMyProducts = (req,res,next) => {
+    const userId = req.user ? req.user._id : null;
+    Product.find({ userId: userId })
+        .sort({ createdAt: -1 })
+        .then(products => {
+            res.render('shop/my-product', {
+                path: '/my-product',
+                pageTitle: 'My Products',
+                successMessage: req.flash('success')[0] || null,
+                errorMessage: req.flash('error')[0] || null,
+                prods: products
+            });
+        })
+        .catch(err => next(err));
 }
-
+     
 exports.getAddProduct = (req,res,next) => {
     res.render('shop/add-product', {
           pageTitle: 'Add Products',
-          path: '/add-product',
+          path: '/admin/add-product',
+          editing: false,
+          product: null,
            successMessage: req.flash('success')[0] || null,
         errorMessage: req.flash('error')[0] || null,
-
         errors: []
     })
 }
