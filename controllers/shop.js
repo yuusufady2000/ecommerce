@@ -1,4 +1,5 @@
 const Product =  require('../models/product');
+const User =  require('../models/user');
 
 exports.getIndex = (req, res, next) => {
     const page = Number(req.query.page) || 1;
@@ -76,4 +77,48 @@ exports.getProfile = (req,res,next) => {
         pageTitle: 'Profile',
         user: req.user
     });
+};
+
+exports.getCart = (req, res, next) => {
+    if (!req.user) {
+        req.flash('error', 'You must be logged in to view the cart.');
+        return res.redirect('/login');
+    }
+    User.findById(req.user._id)
+        .populate('cart.items.productId')
+        .then(user => {
+            res.render('shop/cart', {
+                path: '/cart',
+                pageTitle: 'Cart',
+                cartItems: user.cart.items,
+            });
+        })
+        .catch(err => next(err));
+};
+
+exports.postAddToCart = (req, res, next) => {
+    const userId = req.user ? req.user._id : null;
+    if(!userId) {
+        req.flash('error', 'You must be logged in to add products to the cart.');
+        return res.redirect('/login');
+    }
+
+    const prodId = req.body.productId;
+    Product.findById(prodId)
+    .then(product => {
+        if (!product) {
+            req.flash('error', 'Product not found.');
+            return res.redirect('/products');
+        }
+        return req.user.addToCart(product);
+    })
+    .then(result => {
+        req.flash('success', 'Product added to cart successfully.');
+        return res.redirect('/cart');
+    })
+    .catch(err => {
+        console.error(err);
+        req.flash('error', 'An error occurred while adding the product to the cart. Please try again.');
+        return res.redirect('/products');
+    })
 }

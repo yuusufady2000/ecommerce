@@ -181,7 +181,9 @@
                                 View Details
                                 <span>→</span>
                             </a>
-
+                               <% if (isAuthenticated) { %>
+                                        <%- include('../includes/add-cart.ejs', {product: product}) %>
+                                    <% } %>
                         </div>
 
                     </article>

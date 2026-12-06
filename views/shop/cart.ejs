@@ -1,0 +1,219 @@
+
+<%- include('../includes/head.ejs') %>
+<link rel="stylesheet" href="/css/cart.css">
+<link rel="stylesheet" href="/css/nav.css">
+</head>
+
+<body>
+
+    <%- include('../includes/nav.ejs') %>
+
+    <main class="cart-page">
+
+        <div class="cart-header">
+            <div>
+                <span class="cart-eyebrow">YOUR SHOPPING BAG</span>
+                <h1>Shopping Cart</h1>
+                <p>Review your items before proceeding to checkout.</p>
+            </div>
+
+            <a href="/products" class="continue-shopping">
+                <span>←</span> Continue shopping
+            </a>
+        </div>
+
+        <% if (cartItems && cartItems.length > 0) { %>
+
+            <div class="cart-layout">
+
+                <section class="cart-products">
+
+                    <div class="cart-section-heading">
+                        <h2>Your Items</h2>
+                        <span>
+                            <%= cartItems.length %>
+                            <%= cartItems.length === 1 ? 'item' : 'items' %>
+                        </span>
+                    </div>
+
+                    <% cartItems.forEach(item => { %>
+
+                        <% if (item.productId) { %>
+
+                            <article class="cart-item">
+
+                                <div class="cart-product-image">
+                                    <% if (item.productId.imageUrl) { %>
+                                        <img
+                                            src="<%= item.productId.imageUrl %>"
+                                            alt="<%= item.productId.title %>"
+                                        >
+                                    <% } else { %>
+                                        <div class="cart-image-placeholder">
+                                            <span>📦</span>
+                                        </div>
+                                    <% } %>
+                                </div>
+
+                                <div class="cart-product-details">
+
+                                    <div class="cart-product-info">
+                                        <h3>
+                                            <%= item.productId.title %>
+                                        </h3>
+
+                                        <p class="cart-category">
+                                            <%= item.productId.category || 'General product' %>
+                                        </p>
+
+                                        <p class="cart-unit-price">
+                                            ₦<%= Number(item.productId.price).toLocaleString('en-NG') %>
+                                        </p>
+                                    </div>
+
+                                    <div class="cart-item-actions">
+
+                                        <div class="quantity-control">
+
+                                            <form action="/cart-update-item" method="POST">
+                                                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                                <input type="hidden" name="productId" value="<%= item.productId._id %>">
+                                                <input type="hidden" name="quantity" value="<%= Math.max(1, item.quantity - 1) %>">
+                                                <button type="submit" aria-label="Decrease quantity"
+                                                    <%= item.quantity <= 1 ? 'disabled' : '' %>>
+                                                    −
+                                                </button>
+                                            </form>
+
+                                            <span><%= item.quantity %></span>
+
+                                            <form action="/cart-update-item" method="POST">
+                                                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                                <input type="hidden" name="productId" value="<%= item.productId._id %>">
+                                                <input type="hidden" name="quantity" value="<%= item.quantity + 1 %>">
+                                                <button type="submit" aria-label="Increase quantity">
+                                                    +
+                                                </button>
+                                            </form>
+
+                                        </div>
+
+                                        <form action="/cart-delete-item" method="POST"
+                                            onsubmit="return confirm('Remove this product from your cart?');">
+
+                                            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                            <input type="hidden" name="productId" value="<%= item.productId._id %>">
+
+                                            <button type="submit" class="remove-item">
+                                                Remove
+                                            </button>
+
+                                        </form>
+
+                                    </div>
+
+                                </div>
+
+                                <div class="cart-item-total">
+                                    <span>Item total</span>
+                                    <strong>
+                                        ₦<%= (Number(item.productId.price) * Number(item.quantity)).toLocaleString('en-NG') %>
+                                    </strong>
+                                </div>
+
+                            </article>
+
+                        <% } %>
+
+                    <% }) %>
+
+                </section>
+
+                <aside class="cart-summary">
+
+                    <div class="summary-card">
+
+                        <h2>Order Summary</h2>
+
+                        <div class="summary-row">
+                            <span>Subtotal</span>
+                            <strong>
+                                ₦<%= cartItems.reduce((total, item) => {
+                                    return total + (
+                                        item.productId
+                                            ? Number(item.productId.price) * Number(item.quantity)
+                                            : 0
+                                    );
+                                }, 0).toLocaleString('en-NG') %>
+                            </strong>
+                        </div>
+
+                        <div class="summary-row">
+                            <span>Delivery</span>
+                            <span class="delivery-note">Calculated at checkout</span>
+                        </div>
+
+                        <div class="summary-divider"></div>
+
+                        <div class="summary-total">
+                            <span>Estimated total</span>
+                            <strong>
+                                ₦<%= cartItems.reduce((total, item) => {
+                                    return total + (
+                                        item.productId
+                                            ? Number(item.productId.price) * Number(item.quantity)
+                                            : 0
+                                    );
+                                }, 0).toLocaleString('en-NG') %>
+                            </strong>
+                        </div>
+
+                        <a href="/checkout" class="checkout-button">
+                            Proceed to checkout
+                            <span>→</span>
+                        </a>
+
+                        <div class="secure-checkout">
+                            <span>🔒</span>
+                            Secure checkout
+                        </div>
+
+                    </div>
+
+                    <div class="cart-help">
+                        <h3>Need help?</h3>
+                        <p>Have questions about your order? Our team is here to help.</p>
+                        <a href="/contact">Contact support →</a>
+                    </div>
+
+                </aside>
+
+            </div>
+
+        <% } else { %>
+
+            <section class="empty-cart">
+
+                <div class="empty-cart-icon">
+                    <span>🛒</span>
+                </div>
+
+                <h2>Your cart is empty</h2>
+
+                <p>
+                    You haven't added anything to your cart yet.
+                    Explore our marketplace and find something you'll love.
+                </p>
+
+                <a href="/products" class="empty-cart-button">
+                    Explore products <span>→</span>
+                </a>
+
+            </section>
+
+        <% } %>
+
+    </main>
+
+</body>
+</html>

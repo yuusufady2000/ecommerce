@@ -128,8 +128,14 @@ body('password')
     .isString()
     .withMessage('Password must be valid text.')
     .bail()
-    .matches(/^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{8,128}$/)
-    .withMessage('Password must be 8–128 characters and contain both letters and numbers only.'),
+    .isLength({ min: 8, max: 128 })
+    .withMessage('Password must be between 8 and 128 characters.')
+    .bail()
+    .matches(/[A-Za-z]/)
+    .withMessage('Password must contain at least one letter.')
+    .bail()
+    .matches(/[0-9]/)
+    .withMessage('Password must contain at least one number.'),
 authController.postLogin);
 router.get('/login', authController.getLogin);
 router.get('/complete', authController.getComplete);

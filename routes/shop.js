@@ -12,5 +12,7 @@ router.get('/products', shopController.getProducts);
 router.get('/my-product', isAuth,isSeller, shopController.getMyProducts);
 router.get('/profile', isAuth, shopController.getProfile);
 router.get('/add-product',isAuth,isSeller, shopController.getAddProduct);
+router.post('/cart', isAuth, shopController.postAddToCart);
+router.get('/cart', isAuth, shopController.getCart);
 
 module.exports = router;
