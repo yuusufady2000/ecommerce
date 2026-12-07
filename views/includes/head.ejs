@@ -4,16 +4,29 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+   <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+
 <script>
-  window.OneSignalDeferred = window.OneSignalDeferred || [];
-  OneSignalDeferred.push(async function(OneSignal) {
-    await OneSignal.init({
-      appId: "a3a860a6-959b-4d04-b89e-4ab1ed7e6a7a",
-      safari_web_id: "web.onesignal.auto.1bb493cc-6f2b-4253-90e1-02d85a4b9e78",
-      notifyButton: {
-        enable: true,
-      },
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+
+    OneSignalDeferred.push(async function(OneSignal) {
+        await OneSignal.init({
+            appId: "a3a860a6-959b-4d04-b89e-4ab1ed7e6a7a"
+        });
+
+        const externalId = <%- JSON.stringify(typeof oneSignalUserId !== 'undefined' ? oneSignalUserId : null) %>;
+
+        if (externalId) {
+            await OneSignal.login(externalId);
+        }
+
+        const button = document.getElementById("enableNotifications");
+
+        if (button) {
+            button.addEventListener("click", async () => {
+                await OneSignal.Notifications.requestPermission();
+            });
+        }
     });
-  });
 </script>
+
