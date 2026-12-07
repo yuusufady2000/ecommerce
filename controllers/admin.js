@@ -4,7 +4,7 @@ const { validationResult } = require('express-validator');
 const User = require('../models/user');
 const sendMail = require('../util/sendgrid');
 const notificationController = require('./notification');
-
+const { sendPushNotification } = require('../util/onesignal');
 const createSellerNotification = (userId, notification) => {
     notificationController.createNotification(userId, notification)
         .catch(error => {
@@ -1252,6 +1252,14 @@ exports.postAddProduct = (req, res, next) => {
             );
 
             return res.redirect('/add-product');
+        })
+        .then(() => {
+            // Send push notification to the seller
+            return sendPushNotification({
+                externalId: req.user._id.toString(),
+                title: 'Product Added Successfully',
+                message: `Your product "${product.title}" has been successfully added to Zeal Marketplace and is now available to customers.`
+            });
         })
         .catch(err => {
             console.error('Product creation failed:', err);
