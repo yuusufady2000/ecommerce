@@ -3,6 +3,15 @@ const Product = require('../models/product');
 const { validationResult } = require('express-validator');
 const User = require('../models/user');
 const sendMail = require('../util/sendgrid');
+const notificationController = require('./notification');
+
+const createSellerNotification = (userId, notification) => {
+    notificationController.createNotification(userId, notification)
+        .catch(error => {
+            console.error('Notification creation failed:', error);
+        });
+};
+
 
 exports.getProduct = (req, res, next) => {
     Product.find()
@@ -55,7 +64,7 @@ exports.getSellerApplication = (req, res, next) => {
         .then(users => {
             res.render('admin/seller', {
                 users: users,
-                path: '/admin/sellerApplication',
+                path: '/sellerApplication',
                 pageTitle: 'Seller Applications'
             });
         })
@@ -66,12 +75,12 @@ exports.getSellerApplicationDetails = (req, res, next) => {
     User.findById(req.params.id)
         .then(user => {
             if (!user || !user.sellerApplication) {
-                return res.redirect('/admin/sellerApplication');
+                return res.redirect('/sellerApplication');
             }
 
             res.render('admin/sellerDetail', {
                 user: user,
-                path: '/admin/sellerApplication',
+                path: '/sellerApplication',
                 pageTitle: 'Seller Application Details'
             });
         })
@@ -114,7 +123,7 @@ exports.getBecomeSeller = (req, res, next) => {
 if (hasApplied) {
     req.flash(
         'error',
-        'You have already submitted a seller application. Check your notification for '
+        'You have already submitted a seller application. Check your notification for update. '
     );
 
     return res.redirect('/');
@@ -368,12 +377,12 @@ exports.postApproveBecomeSeller = (req, res, next) => {
         .then(user => {
             if (!user) {
                 req.flash('errors', 'User not found.');
-                return res.redirect('/admin/sellerApplication');
+                return res.redirect('/sellerApplication');
             }
 
             if (user.sellerStatus !== 'pending') {
                 req.flash('errors', 'This seller application is not pending.');
-                return res.redirect('/admin/sellerApplication');
+                return res.redirect('/sellerApplication');
             }
 
             user.sellerStatus = 'approved';
@@ -391,11 +400,11 @@ exports.postApproveBecomeSeller = (req, res, next) => {
 
 Congratulations! Your seller application has been approved.
 
-Your Zeal Data seller account is now active. You can start adding products and managing your shop.
+Your Zeal Inc seller account is now active. You can start adding products and managing your shop.
 
 Start selling now!!
 
-Thank you for choosing Zeal Data.
+Thank you for choosing Zeal Inc.
 
 The Zeal Team`,
     html: `
@@ -510,7 +519,7 @@ The Zeal Team`,
                                     ">
                                         Congratulations! We're pleased to inform
                                         you that your application to become a seller
-                                        on <strong>Zeal Data</strong> has been
+                                        on <strong>Zeal Inc</strong> has been
                                         successfully approved.
                                     </p>
 
@@ -612,7 +621,7 @@ The Zeal Team`,
                                         color: #374151;
                                     ">
                                         Best regards,<br>
-                                        <strong>The Zeal Data Team</strong>
+                                        <strong>The Zeal Inc Team</strong>
                                     </p>
 
                                 </td>
@@ -651,7 +660,7 @@ The Zeal Team`,
                                         color: #9ca3af;
                                         font-size: 11px;
                                     ">
-                                        &copy; ${new Date().getFullYear()} Zeal Data.
+                                        &copy; ${new Date().getFullYear()} Zeal Inc.
                                         All rights reserved.
                                     </p>
 
@@ -685,7 +694,7 @@ The Zeal Team`,
                     })
                     .then(() => {
                         req.flash('success', 'Seller application approved successfully.');
-                        return res.redirect('/admin/sellerApplication');
+                        return res.redirect('/sellerApplication');
                     });
                 });
         })
@@ -696,7 +705,7 @@ The Zeal Team`,
 
             console.error(err);
             req.flash('errors', 'Something went wrong while approving the application.');
-            return res.redirect('/admin/sellerApplication');
+            return res.redirect('/sellerApplication');
         });
 };
 
@@ -713,14 +722,14 @@ exports.postRejectBecomeSeller = (req, res, next) => {
             'Rejection message must be between 5 and 500 characters.'
         );
 
-        return res.redirect(`/admin/sellerApplication/${userId}`);
+        return res.redirect(`/sellerApplication/${userId}`);
     }
 
     User.findById(userId)
         .then(user => {
             if (!user) {
                 req.flash('error', 'User not found.');
-                return res.redirect('/admin/sellerApplication');
+                return res.redirect('/sellerApplication');
             }
 
             if (user.sellerStatus !== 'pending') {
@@ -729,7 +738,7 @@ exports.postRejectBecomeSeller = (req, res, next) => {
                     'This seller application is not pending.'
                 );
 
-                return res.redirect('/admin/sellerApplication');
+                return res.redirect('/sellerApplication');
             }
 
             // Save rejection status and reason
@@ -755,7 +764,7 @@ exports.postRejectBecomeSeller = (req, res, next) => {
                     return sendMail({
                         to: email,
                         from: process.env.SENDGRID_EMAIL,
-                        subject: 'Seller Application Update - Zeal Data',
+                        subject: 'Seller Application Update - Zeal Inc',
 
                         text: `
 Hello ${name},
@@ -770,7 +779,7 @@ ${rejectReason}
 You can review the reason and update your application if resubmission is available.
 
 Thank you,
-Zeal Data
+Zeal Inc
                         `,
 
                         html: `
@@ -824,7 +833,7 @@ Zeal Data
 
                                 <p>
                                     Thank you,<br>
-                                    <strong>Zeal Data</strong>
+                                    <strong>Zeal Inc</strong>
                                 </p>
                             </div>
                         `
@@ -844,7 +853,7 @@ Zeal Data
                             'Seller application rejected. The rejection reason has been saved.'
                         );
 
-                        return res.redirect('/admin/sellerApplication');
+                        return res.redirect('/sellerApplication');
                     });
                 });
         })
@@ -1025,7 +1034,7 @@ exports.postEditProduct = (req,res,next) => {
     const category = String(req.body.category || '').trim();
     const subcategory = String(req.body.subcategory || '').trim();
     const condition = String(req.body.condition || '').trim();
-    const isNegotiable = req.body.isNegotiable === 'on';
+    const isNegotiable = req.body.isNegotiable === 'true';
 
     let attributes = req.body.attributes || {};
     let additionalFeatures = req.body.additionalFeatures || [];
@@ -1139,6 +1148,7 @@ exports.postEditProduct = (req,res,next) => {
 }
 
 exports.postAddProduct = (req, res, next) => {
+
     if (!req.user || req.user.sellerStatus !== 'approved') {
         req.flash('error', 'You must be an approved seller to post products.');
         return res.redirect('/add-product');
@@ -1151,7 +1161,7 @@ exports.postAddProduct = (req, res, next) => {
     const category = String(req.body.category || '').trim();
     const subcategory = String(req.body.subcategory || '').trim();
     const condition = String(req.body.condition || '').trim();
-    const isNegotiable = req.body.isNegotiable === 'on';
+    const isNegotiable = req.body.isNegotiable === 'true';
 
     let attributes = req.body.attributes || {};
     let additionalFeatures = req.body.additionalFeatures || [];
@@ -1206,6 +1216,11 @@ exports.postAddProduct = (req, res, next) => {
         }
     });
 
+    console.log('ATTRIBUTES:', attributes);
+    console.log('CLEANED ATTRIBUTES:', cleanedAttributes);
+    console.log('ADDITIONAL FEATURES:', additionalFeatures);
+    console.log('NEGOTIABLE:', isNegotiable);
+
     const product = new Product({
         title,
         price,
@@ -1222,6 +1237,15 @@ exports.postAddProduct = (req, res, next) => {
 
     product.save()
         .then(() => {
+
+            // Notify seller that their product has been published
+            createSellerNotification(req.user._id, {
+                type: 'product',
+                title: 'Product Added Successfully',
+                message: `Your product "${product.title}" has been successfully added to Zeal Marketplace and is now available to customers.`,
+                link: '/my-product'
+            });
+
             req.flash(
                 'success',
                 'Your product has been posted successfully!'
@@ -1238,5 +1262,32 @@ exports.postAddProduct = (req, res, next) => {
             );
 
             return res.redirect('/add-product');
+        });
+};
+
+exports.postDeleteProduct = (req, res, next) => {
+    const prodId = req.body.productId;
+    const userId = req.user._id;
+
+    Product.findOne({
+        _id: prodId,
+        userId: userId
+    })
+        .then(product => {
+            if (!product) {
+                req.flash('error', 'Product not found or you are not authorized to delete it.');
+                return res.redirect('/my-product');
+            }
+
+            return Product.findByIdAndDelete(prodId)
+                .then(() => {
+                    req.flash('success', 'Product deleted successfully.');
+                    return res.redirect('/my-product');
+                });
+        })
+        .catch(err => {
+            console.error('Product deletion failed:', err);
+            req.flash('error', 'We could not delete your product. Please try again.');
+            return res.redirect('/my-product');
         });
 };

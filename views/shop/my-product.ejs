@@ -1,54 +1,85 @@
- <%- include('../includes/head.ejs') %>
+
+<%- include('../includes/head.ejs') %>
+
 <link rel="stylesheet" href="/css/product.css">
 <link rel="stylesheet" href="/css/nav.css">
+
 </head>
 
 <body>
+
     <%- include('../includes/nav.ejs') %>
 
     <main class="my-products-page">
 
         <section class="products-hero">
+
             <div class="products-hero-content">
+
                 <div>
                     <span class="section-eyebrow">SELLER DASHBOARD</span>
+
                     <h1>My Products</h1>
-                    <p>Manage your listings, update product information and keep your shop looking its best.</p>
+
+                    <p>
+                        Manage your listings, update product information
+                        and keep your shop looking its best.
+                    </p>
                 </div>
 
                 <a href="/add-product" class="add-product-btn">
                     <span>+</span>
                     Add New Product
                 </a>
+
             </div>
 
             <div class="products-overview">
+
                 <div class="overview-card">
                     <span class="overview-label">Total Products</span>
+
                     <strong><%= prods.length %></strong>
-                    <span class="overview-description">Products in your shop</span>
+
+                    <span class="overview-description">
+                        Products in your shop
+                    </span>
                 </div>
 
                 <div class="overview-card">
                     <span class="overview-label">Your Marketplace</span>
+
                     <strong>Zeal</strong>
-                    <span class="overview-description">Manage your listings</span>
+
+                    <span class="overview-description">
+                        Manage your listings
+                    </span>
                 </div>
+
             </div>
+
         </section>
+
 
         <section class="products-section">
 
             <div class="products-section-heading">
+
                 <div>
                     <h2>Your Listings</h2>
-                    <p>All products you've added to the marketplace.</p>
+
+                    <p>
+                        All products you've added to the marketplace.
+                    </p>
                 </div>
 
                 <span class="product-count">
-                    <%= prods.length %> <%= prods.length === 1 ? 'Product' : 'Products' %>
+                    <%= prods.length %>
+                    <%= prods.length === 1 ? 'Product' : 'Products' %>
                 </span>
+
             </div>
+
 
             <% if (prods.length > 0) { %>
 
@@ -61,16 +92,20 @@
                             <div class="product-image-wrapper">
 
                                 <% if (product.imageUrl) { %>
+
                                     <img
                                         src="<%= product.imageUrl %>"
                                         alt="<%= product.title %>"
                                         class="product-image"
                                         loading="lazy"
                                     >
+
                                 <% } else { %>
+
                                     <div class="product-image-placeholder">
                                         <span>NO IMAGE</span>
                                     </div>
+
                                 <% } %>
 
                                 <span class="product-condition">
@@ -79,10 +114,12 @@
 
                             </div>
 
+
                             <div class="product-card-content">
 
                                 <span class="product-category">
                                     <%= product.category || 'General' %>
+
                                     <% if (product.subcategory) { %>
                                         / <%= product.subcategory %>
                                     <% } %>
@@ -93,7 +130,7 @@
                                 </h3>
 
                                 <div class="product-price">
-                                    <span class="currency">$</span><%= Number(product.price).toLocaleString('en-US') %>
+                                    <span class="currency">₦</span><%= Number(product.price).toLocaleString('en-NG') %>
                                 </div>
 
                                 <p class="product-description">
@@ -101,26 +138,33 @@
                                 </p>
 
                                 <% if (product.isNegotiable) { %>
-                                    <span class="negotiable-label">Price negotiable</span>
+
+                                    <span class="negotiable-label">
+                                        Price negotiable
+                                    </span>
+
                                 <% } %>
 
                                 <div class="product-card-divider"></div>
 
+
                                 <div class="product-card-actions">
 
                                     <a
-                                        href="/admin/edit-product/<%= product._id %>"
+                                        href="/edit-product/<%= product._id %>"
                                         class="edit-product-btn"
                                     >
                                         <span>✎</span>
                                         Edit Product
                                     </a>
 
+
                                     <form
-                                        action="/admin/delete-product"
+                                        action="/delete-product"
                                         method="POST"
-                                        onsubmit="return confirm('Are you sure you want to delete this product? This action cannot be undone.');"
+                                        class="delete-product-form"
                                     >
+
                                         <input
                                             type="hidden"
                                             name="_csrf"
@@ -133,9 +177,15 @@
                                             value="<%= product._id %>"
                                         >
 
-                                        <button type="submit" class="delete-product-btn" aria-label="Delete product">
+                                        <button
+                                            type="button"
+                                            class="delete-product-btn"
+                                            onclick="openDeleteModal(this)"
+                                            aria-label="Delete product"
+                                        >
                                             <span>Delete</span>
                                         </button>
+
                                     </form>
 
                                 </div>
@@ -148,6 +198,7 @@
 
                 </div>
 
+
             <% } else { %>
 
                 <div class="empty-products">
@@ -159,8 +210,8 @@
                     <h2>No products yet</h2>
 
                     <p>
-                        Your product listings will appear here once you add your first product.
-                        Start building your shop today.
+                        Your product listings will appear here once you add
+                        your first product. Start building your shop today.
                     </p>
 
                     <a href="/add-product" class="add-product-btn">
@@ -175,5 +226,204 @@
 
     </main>
 
+
+    <!-- SUCCESS / ERROR MODAL -->
+
+    <% if (successMessage || errorMessage) { %>
+
+        <div class="message-modal-overlay" id="messageModal">
+
+            <div class="message-modal <%= successMessage ? 'success-modal' : 'error-modal' %>">
+
+                <button
+                    type="button"
+                    class="message-modal-close"
+                    onclick="closeMessageModal()"
+                    aria-label="Close"
+                >
+                    &times;
+                </button>
+
+                <div class="message-modal-icon">
+                    <%= successMessage ? '✓' : '!' %>
+                </div>
+
+                <h2>
+                    <%= successMessage ? 'Success!' : 'Something went wrong' %>
+                </h2>
+
+                <p>
+                    <%= successMessage || errorMessage %>
+                </p>
+
+                <button
+                    type="button"
+                    class="message-modal-button"
+                    onclick="closeMessageModal()"
+                >
+                    Continue
+                </button>
+
+            </div>
+
+        </div>
+
+    <% } %>
+
+
+    <!-- DELETE CONFIRMATION MODAL -->
+
+    <div class="delete-modal-overlay" id="deleteModal">
+
+        <div class="delete-modal">
+
+            <button
+                type="button"
+                class="delete-modal-close"
+                onclick="closeDeleteModal()"
+                aria-label="Close"
+            >
+                &times;
+            </button>
+
+            <div class="delete-modal-icon">
+                !
+            </div>
+
+            <h2>Delete Product?</h2>
+
+            <p>
+                Are you sure you want to delete this product?
+                This action cannot be undone.
+            </p>
+
+            <div class="delete-modal-actions">
+
+                <button
+                    type="button"
+                    class="cancel-delete-btn"
+                    onclick="closeDeleteModal()"
+                >
+                    Cancel
+                </button>
+
+                <button
+                    type="button"
+                    class="confirm-delete-btn"
+                    id="confirmDeleteButton"
+                    onclick="confirmProductDelete()"
+                >
+                    Yes, Delete
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <script>
+
+        let selectedDeleteForm = null;
+
+        function openDeleteModal(button) {
+
+            selectedDeleteForm = button.closest('form');
+
+            document
+                .getElementById('deleteModal')
+                .classList.add('active');
+
+        }
+
+
+        function closeDeleteModal() {
+
+            document
+                .getElementById('deleteModal')
+                .classList.remove('active');
+
+            selectedDeleteForm = null;
+
+        }
+
+
+        function confirmProductDelete() {
+
+            if (!selectedDeleteForm) {
+                return;
+            }
+
+            const confirmButton = document.getElementById('confirmDeleteButton');
+
+            confirmButton.disabled = true;
+            confirmButton.textContent = 'Deleting...';
+
+            selectedDeleteForm.submit();
+
+        }
+
+
+        function closeMessageModal() {
+
+            const messageModal = document.getElementById('messageModal');
+
+            if (messageModal) {
+                messageModal.classList.remove('active');
+            }
+
+        }
+
+
+        document.addEventListener('DOMContentLoaded', function () {
+
+            const messageModal = document.getElementById('messageModal');
+
+            if (messageModal) {
+                messageModal.classList.add('active');
+            }
+
+
+            const deleteModal = document.getElementById('deleteModal');
+
+            deleteModal.addEventListener('click', function (event) {
+
+                if (event.target === this) {
+                    closeDeleteModal();
+                }
+
+            });
+
+
+            if (messageModal) {
+
+                messageModal.addEventListener('click', function (event) {
+
+                    if (event.target === this) {
+                        closeMessageModal();
+                    }
+
+                });
+
+            }
+
+
+            document.addEventListener('keydown', function (event) {
+
+                if (event.key === 'Escape') {
+                    closeDeleteModal();
+                    closeMessageModal();
+                }
+
+            });
+
+        });
+
+    </script>
+
+
     <%- include('../includes/end.ejs') %>
+
 </body>
+</html>

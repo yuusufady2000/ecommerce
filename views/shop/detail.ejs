@@ -1,0 +1,594 @@
+
+<%- include("../includes/head.ejs") %>
+
+<title><%= pageTitle || 'Product Details' %> | Zeal Marketplace</title>
+<link rel="stylesheet" href="/css/product-detail.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+</head>
+
+<body>
+
+<%
+    const product = productDetail || {};
+    const seller = product.userId || {};
+
+    const productPrice = Number(product.price || 0);
+
+    const isNegotiable =
+        product.isNegotiable === true ||
+        product.isNegotiable === 'true';
+
+    const sellerPhone = String(
+        product.phoneNumber || seller.phoneNumber || ''
+    ).trim();
+
+    const whatsappNumber = sellerPhone
+        .replace(/\D/g, '')
+        .replace(/^0/, '234');
+
+    const whatsappMessage =
+        `Hello, I saw your product "${product.title}" on Zeal Marketplace. I am interested in purchasing it. Is it still available?`;
+
+    const whatsappLink = whatsappNumber
+        ? `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(whatsappMessage)}`
+        : null;
+
+    const sellerName = seller.name || 'Marketplace Seller';
+
+    const shopName = seller.sellerApplication &&
+        seller.sellerApplication.shopName
+        ? seller.sellerApplication.shopName
+        : sellerName;
+
+    const sellerInitial = sellerName.charAt(0).toUpperCase();
+
+    // Convert attributes into an array of key-value pairs.
+    let attributes = [];
+
+    if (product.attributes) {
+        if (product.attributes instanceof Map ||
+            typeof product.attributes.entries === 'function') {
+            attributes = Array.from(product.attributes.entries());
+        } else if (typeof product.attributes === 'object') {
+            attributes = Object.entries(product.attributes);
+        }
+    }
+
+    // Remove empty attributes.
+    attributes = attributes.filter(([key, value]) => {
+        return key &&
+            value !== null &&
+            value !== undefined &&
+            String(value).trim() !== '';
+    });
+
+    // Convert additional features into an array.
+    let additionalFeatures = [];
+
+    if (Array.isArray(product.additionalFeatures)) {
+        additionalFeatures = product.additionalFeatures;
+    } else if (typeof product.additionalFeatures === 'string') {
+        additionalFeatures = product.additionalFeatures.split(',');
+    }
+
+    additionalFeatures = additionalFeatures
+        .map(feature => String(feature || '').trim())
+        .filter(Boolean);
+
+    const formatAttributeValue = value => {
+        if (value === null || value === undefined || value === '') {
+            return 'Not specified';
+        }
+
+        if (Array.isArray(value)) {
+            return value.join(', ');
+        }
+
+        if (typeof value === 'object') {
+            return JSON.stringify(value);
+        }
+
+        return String(value);
+    };
+
+    const formatAttributeName = key => {
+        return String(key)
+            .replace(/([A-Z])/g, ' $1')
+            .replace(/[_-]/g, ' ')
+            .replace(/\b\w/g, letter => letter.toUpperCase())
+            .trim();
+    };
+
+    const condition = product.condition || 'Not specified';
+%>
+
+<main class="product-detail-page">
+
+    <!-- BREADCRUMB -->
+    <nav class="product-breadcrumb">
+        <a href="/index">Home</a>
+        <i class="fa-solid fa-chevron-right"></i>
+        <a href="/shop">Marketplace</a>
+        <i class="fa-solid fa-chevron-right"></i>
+        <span><%= product.category || 'Products' %></span>
+        <i class="fa-solid fa-chevron-right"></i>
+        <strong><%= product.title %></strong>
+    </nav>
+
+
+    <!-- PRODUCT OVERVIEW -->
+    <section class="product-overview">
+
+        <!-- PRODUCT IMAGE -->
+        <div class="product-gallery">
+
+            <div class="product-image-wrapper">
+
+                <% if (product.imageUrl) { %>
+
+                    <img
+                        src="<%= product.imageUrl %>"
+                        alt="<%= product.title %>"
+                        class="product-main-image"
+                    >
+
+                <% } else { %>
+
+                    <div class="product-image-placeholder">
+                        <i class="fa-regular fa-image"></i>
+                        <h3>No image available</h3>
+                        <p>The seller has not uploaded a product image.</p>
+                    </div>
+
+                <% } %>
+
+                <span class="image-condition-badge">
+                    <%= condition %>
+                </span>
+
+                <% if (isNegotiable) { %>
+                    <span class="image-negotiable-badge">
+                        Negotiable
+                    </span>
+                <% } %>
+
+            </div>
+
+            <div class="gallery-caption">
+                <span>
+                    <i class="fa-solid fa-shield-halved"></i>
+                    Shop confidently on Zeal
+                </span>
+
+                <span>
+                    <i class="fa-solid fa-store"></i>
+                    Marketplace listing
+                </span>
+            </div>
+
+        </div>
+
+
+        <!-- PRODUCT INFORMATION -->
+        <div class="product-information">
+
+            <div class="product-category-label">
+                <span><%= product.category || 'General' %></span>
+
+                <% if (product.subcategory) { %>
+                    <i class="fa-solid fa-chevron-right"></i>
+                    <span><%= product.subcategory %></span>
+                <% } %>
+            </div>
+
+            <h1 class="product-title">
+                <%= product.title %>
+            </h1>
+
+
+            <!-- PRODUCT PRICE AND NEGOTIABLE STATUS -->
+            <div class="product-price-section">
+
+                <div class="product-price">
+                    ₦<%= productPrice.toLocaleString('en-NG') %>
+                </div>
+
+                <% if (isNegotiable) { %>
+
+                    <span class="price-status negotiable">
+                        <i class="fa-solid fa-handshake"></i>
+                        Negotiable
+                    </span>
+
+                <% } else { %>
+
+                    <span class="price-status fixed">
+                        <i class="fa-solid fa-lock"></i>
+                        Fixed Price
+                    </span>
+
+                <% } %>
+
+            </div>
+
+
+            <!-- QUICK INFORMATION -->
+            <div class="product-quick-info">
+
+                <div class="quick-info-item">
+                    <i class="fa-solid fa-box"></i>
+                    <div>
+                        <span>Condition</span>
+                        <strong><%= condition %></strong>
+                    </div>
+                </div>
+
+                <div class="quick-info-item">
+                    <i class="fa-solid fa-tag"></i>
+                    <div>
+                        <span>Category</span>
+                        <strong><%= product.category || 'General' %></strong>
+                    </div>
+                </div>
+
+                <% if (product.brand) { %>
+                    <div class="quick-info-item">
+                        <i class="fa-solid fa-certificate"></i>
+                        <div>
+                            <span>Brand</span>
+                            <strong><%= product.brand %></strong>
+                        </div>
+                    </div>
+                <% } %>
+
+            </div>
+
+
+            <!-- DESCRIPTION -->
+            <div class="product-description-card">
+
+                <h2>
+                    <i class="fa-regular fa-file-lines"></i>
+                    Product description
+                </h2>
+
+                <p>
+                    <%= product.description ||
+                        'The seller has not provided a product description.' %>
+                </p>
+
+            </div>
+
+
+            <!-- SELLER CONTACT -->
+            <section class="seller-contact-section">
+
+                <div class="seller-section-heading">
+                    <div>
+                        <span class="seller-heading-label">SELLER INFORMATION</span>
+                        <h2>Interested in this product?</h2>
+                        <p>Contact the seller directly to make enquiries or negotiate the price.</p>
+                    </div>
+                    <i class="fa-solid fa-store seller-heading-icon"></i>
+                </div>
+
+
+                <div class="seller-profile">
+
+                    <div class="seller-profile-avatar">
+                        <%= sellerInitial %>
+                    </div>
+
+                    <div class="seller-profile-details">
+                        <h3><%= sellerName %></h3>
+
+                        <span class="seller-role">
+                            <i class="fa-solid fa-circle-check"></i>
+                            Marketplace seller
+                        </span>
+
+                        <div class="seller-shop-name">
+                            <i class="fa-solid fa-shop"></i>
+                            <span><%= shopName %></span>
+                        </div>
+                    </div>
+
+                </div>
+
+
+                <div class="seller-contact-actions">
+
+                    <% if (whatsappLink) { %>
+
+                        <a
+                            href="<%= whatsappLink %>"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="contact-whatsapp-btn"
+                        >
+                            <i class="fa-brands fa-whatsapp"></i>
+                            <span>Contact Seller on WhatsApp</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square external-icon"></i>
+                        </a>
+
+                    <% } else { %>
+
+                        <button
+                            type="button"
+                            class="contact-whatsapp-btn contact-disabled"
+                            disabled
+                        >
+                            <i class="fa-brands fa-whatsapp"></i>
+                            Seller contact unavailable
+                        </button>
+
+                    <% } %>
+
+
+                    <% if (sellerPhone) { %>
+
+                        <a
+                            href="tel:<%= sellerPhone %>"
+                            class="contact-call-btn"
+                        >
+                            <i class="fa-solid fa-phone"></i>
+                            Call Seller
+                        </a>
+
+                    <% } %>
+
+                </div>
+
+
+                <div class="seller-contact-note">
+                    <i class="fa-solid fa-circle-info"></i>
+                    <p>
+                        Contact the seller to confirm availability, product details,
+                        delivery arrangements and payment terms before completing your purchase.
+                    </p>
+                </div>
+
+            </section>
+
+        </div>
+
+    </section>
+
+
+    <!-- PRODUCT DETAILS AREA -->
+    <section class="product-details-area">
+
+        <!-- SPECIFICATIONS / ATTRIBUTES -->
+        <% if (attributes.length > 0) { %>
+
+            <div class="details-panel">
+
+                <div class="details-panel-heading">
+                    <div>
+                        <span class="section-eyebrow">PRODUCT INFORMATION</span>
+                        <h2>Specifications</h2>
+                        <p>Detailed information about this product.</p>
+                    </div>
+
+                    <div class="details-panel-icon">
+                        <i class="fa-solid fa-list-check"></i>
+                    </div>
+                </div>
+
+
+                <div class="specifications-container">
+
+                    <% attributes.forEach(([key, value]) => { %>
+
+                        <div class="specification-row">
+
+                            <span class="specification-label">
+                                <%= formatAttributeName(key) %>
+                            </span>
+
+                            <strong class="specification-value">
+                                <%= formatAttributeValue(value) %>
+                            </strong>
+
+                        </div>
+
+                    <% }) %>
+
+                </div>
+
+            </div>
+
+        <% } %>
+
+
+        <!-- ADDITIONAL FEATURES -->
+        <% if (additionalFeatures.length > 0) { %>
+
+            <div class="details-panel">
+
+                <div class="details-panel-heading">
+                    <div>
+                        <span class="section-eyebrow">MORE ABOUT THIS PRODUCT</span>
+                        <h2>Additional features</h2>
+                        <p>Other features and details provided by the seller.</p>
+                    </div>
+
+                    <div class="details-panel-icon">
+                        <i class="fa-solid fa-star"></i>
+                    </div>
+                </div>
+
+
+                <div class="additional-features-grid">
+
+                    <% additionalFeatures.forEach(feature => { %>
+
+                        <div class="additional-feature-item">
+                            <i class="fa-solid fa-circle-check"></i>
+                            <span><%= feature %></span>
+                        </div>
+
+                    <% }) %>
+
+                </div>
+
+            </div>
+
+        <% } %>
+
+
+        <!-- EMPTY PRODUCT DETAILS -->
+        <% if (attributes.length === 0 && additionalFeatures.length === 0) { %>
+
+            <div class="details-panel empty-product-details">
+
+                <div class="details-panel-heading">
+                    <div>
+                        <span class="section-eyebrow">PRODUCT INFORMATION</span>
+                        <h2>More product details</h2>
+                        <p>No additional specifications or features were provided by the seller.</p>
+                    </div>
+
+                    <div class="details-panel-icon">
+                        <i class="fa-solid fa-circle-info"></i>
+                    </div>
+                </div>
+
+            </div>
+
+        <% } %>
+
+    </section>
+
+
+    <!-- SAFETY INFORMATION -->
+    <section class="marketplace-safety-section">
+
+        <div class="safety-icon-wrapper">
+            <i class="fa-solid fa-shield-halved"></i>
+        </div>
+
+        <div class="safety-content">
+            <h2>Stay safe when shopping</h2>
+            <p>
+                Your safety matters. Always verify the product and seller before making payment.
+                Request additional information where necessary and avoid making payments
+                without confirming the product.
+            </p>
+        </div>
+
+    </section>
+
+
+    <!-- SIMILAR ADS -->
+    <% if (similarAds && similarAds.length > 0) { %>
+
+        <section class="similar-products-section">
+
+            <div class="similar-products-heading">
+                <div>
+                    <span class="section-eyebrow">EXPLORE MORE</span>
+                    <h2>Similar ads</h2>
+                    <p>You may also be interested in these products.</p>
+                </div>
+
+                <a href="/shop" class="similar-view-all">
+                    View marketplace
+                    <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            </div>
+
+
+            <div class="similar-ads-container">
+
+                <% similarAds.forEach(ad => { %>
+
+                    <article class="similar-ad-card">
+
+                        <a
+                            href="/detail/<%= ad._id %>"
+                            class="similar-ad-image-link"
+                        >
+
+                            <% if (ad.imageUrl) { %>
+
+                                <img
+                                    src="<%= ad.imageUrl %>"
+                                    alt="<%= ad.title %>"
+                                    class="similar-ad-image"
+                                    loading="lazy"
+                                >
+
+                            <% } else { %>
+
+                                <div class="similar-ad-image-placeholder">
+                                    <i class="fa-regular fa-image"></i>
+                                    <span>No image available</span>
+                                </div>
+
+                            <% } %>
+
+                        </a>
+
+
+                        <div class="similar-ad-content">
+
+                            <span class="similar-ad-category">
+                                <%= ad.category || 'General' %>
+                            </span>
+
+                            <h3>
+                                <a href="/detail/<%= ad._id %>">
+                                    <%= ad.title %>
+                                </a>
+                            </h3>
+
+                            <% if (ad.brand) { %>
+                                <p class="similar-ad-brand">
+                                    <i class="fa-solid fa-tag"></i>
+                                    <%= ad.brand %>
+                                </p>
+                            <% } %>
+
+                            <div class="similar-ad-footer">
+
+                                <strong class="similar-ad-price">
+                                    ₦<%= Number(ad.price || 0).toLocaleString('en-NG') %>
+                                </strong>
+
+                                <a
+                                    href="/detail/<%= ad._id %>"
+                                    class="similar-ad-button"
+                                    aria-label="View <%= ad.title %>"
+                                >
+                                    <i class="fa-solid fa-arrow-right"></i>
+                                </a>
+
+                            </div>
+
+                        </div>
+
+                    </article>
+
+                <% }) %>
+
+            </div>
+
+        </section>
+
+    <% } %>
+
+
+    <!-- BACK TO MARKETPLACE -->
+    <div class="product-back-navigation">
+        <a href="/">
+            <i class="fa-solid fa-arrow-left"></i>
+            Back to marketplace
+        </a>
+    </div>
+
+</main>
+
+</body>
+</html>

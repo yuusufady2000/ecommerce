@@ -23,6 +23,13 @@ router.get(
     adminController.getProductDetails
 );
 
+router.post(
+    '/delete-product',
+    isAuth,
+    isSeller,
+    adminController.postDeleteProduct
+);
+
 router.post( '/edit-product/:productId', isAuth, isSeller, adminController.postEditProduct);
 
 router.get('/edit-product/:productId', isAuth, isSeller, adminController.getEditProduct);

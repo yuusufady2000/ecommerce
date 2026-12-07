@@ -54,7 +54,7 @@ exports.getMyProducts = (req,res,next) => {
 exports.getAddProduct = (req,res,next) => {
     res.render('shop/add-product', {
           pageTitle: 'Add Products',
-          path: '/admin/add-product',
+          path: '/add-product',
           editing: false,
           product: null,
            successMessage: req.flash('success')[0] || null,
@@ -66,6 +66,44 @@ exports.getAddProduct = (req,res,next) => {
 exports.getMyProduct = (req,res,next) => {
 
 }
+
+
+exports.getProductDetails = (req, res, next) => {
+    if (!req.user) {
+        req.flash('error', 'You must be logged in to view product details.');
+        return res.redirect('/login');
+    }
+
+    const prodId = req.params.productId;
+
+    Product.findById(prodId)
+        .then(product => {
+            if (!product) {
+                req.flash('error', 'Product not found.');
+                return res.redirect('/products');
+            }
+
+            return Product.find({
+                _id: { $ne: product._id },
+                category: product.category,
+                subcategory: product.subcategory
+            })
+                .limit(20)
+                .sort({ createdAt: -1 })
+                .populate('userId')
+                .then(similarAds => {
+                    res.render('shop/detail', {
+                        pageTitle: product.title,
+                        productDetail: product,
+                        similarAds: similarAds,
+                        path: '/detail',
+                        errorMessage: req.flash('error')[0] || null
+                    });
+                });
+        })
+        .catch(err => next(err));
+};
+
 
 exports.getProfile = (req,res,next) => {
      if (!req.user) {
@@ -91,6 +129,8 @@ exports.getCart = (req, res, next) => {
                 path: '/cart',
                 pageTitle: 'Cart',
                 cartItems: user.cart.items,
+                 successMessage: req.flash('cartSuccess')[0] || null,
+                errorMessage: req.flash('cartError')[0] || null,
             });
         })
         .catch(err => next(err));
@@ -99,7 +139,7 @@ exports.getCart = (req, res, next) => {
 exports.postAddToCart = (req, res, next) => {
     const userId = req.user ? req.user._id : null;
     if(!userId) {
-        req.flash('error', 'You must be logged in to add products to the cart.');
+        req.flash('cartError', 'You must be logged in to add products to the cart.');
         return res.redirect('/login');
     }
 
@@ -107,18 +147,18 @@ exports.postAddToCart = (req, res, next) => {
     Product.findById(prodId)
     .then(product => {
         if (!product) {
-            req.flash('error', 'Product not found.');
+            req.flash('cartError', 'Product not found.');
             return res.redirect('/products');
         }
         return req.user.addToCart(product);
     })
     .then(result => {
-        req.flash('success', 'Product added to cart successfully.');
+        req.flash('cartSuccess', 'Product added to cart successfully.');
         return res.redirect('/cart');
     })
     .catch(err => {
         console.error(err);
-        req.flash('error', 'An error occurred while adding the product to the cart. Please try again.');
+        req.flash('cartError', 'An error occurred while adding the product to the cart. Please try again.');
         return res.redirect('/products');
     })
 }

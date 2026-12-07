@@ -229,7 +229,7 @@ exports.postSendOtp = (req, res, next) => {
 
         <div style="background:#111827;padding:28px 30px;text-align:center;">
             <h1 style="margin:0;color:#ffffff;font-size:26px;font-weight:700;letter-spacing:1px;">
-                ZEAL DATA
+                ZEAL Inc
             </h1>
             <p style="margin:8px 0 0;color:#cbd5e1;font-size:13px;">
                 Secure. Simple. Reliable.
@@ -242,7 +242,7 @@ exports.postSendOtp = (req, res, next) => {
             </h2>
 
             <p style="margin:0 0 25px;color:#64748b;font-size:14px;line-height:1.7;">
-                Thank you for choosing Zeal Data. To complete your registration, please use the verification code below.
+                Thank you for choosing Zeal Inc. To complete your registration, please use the verification code below.
             </p>
 
             <div style="background:#f1f5f9;border:1px dashed #cbd5e1;border-radius:8px;padding:22px 15px;margin-bottom:25px;">
@@ -269,7 +269,7 @@ exports.postSendOtp = (req, res, next) => {
 
         <div style="background:#f8fafc;padding:22px 25px;text-align:center;border-top:1px solid #e8eaf0;">
             <p style="margin:0 0 8px;color:#64748b;font-size:12px;">
-                © ${new Date().getFullYear()} Zeal Data. All rights reserved.
+                © ${new Date().getFullYear()} Zeal Inc. All rights reserved.
             </p>
             <p style="margin:0;color:#94a3b8;font-size:11px;">
                 This is an automated email. Please do not reply.
@@ -496,7 +496,7 @@ exports.postForgotPassword = (req, res, next) => {
                     .then(() => sendMail({
                     to: email,
                     from: process.env.SENDGRID_EMAIL,
-                    subject: 'Zeal Data Password Reset',
+                    subject: 'Zeal Inc Password Reset',
                     text: `Use this link to reset your password: ${resetUrl}. This link expires in three minutes.`,
                     html: `
                         <h2>Password Reset</h2>

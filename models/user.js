@@ -40,17 +40,55 @@ const sellerApplicationSchema = new Schema({
     _id: false
 });
 
+// Notification subdocument
+const notificationSchema = new Schema({
+    type: {
+        type: String,
+        enum: ['account', 'product'],
+        required: true
+    },
+
+    title: {
+        type: String,
+        required: true,
+        trim: true
+    },
+
+    message: {
+        type: String,
+        required: true,
+        trim: true
+    },
+
+    link: {
+        type: String,
+        default: ''
+    },
+
+    isRead: {
+        type: Boolean,
+        default: false
+    },
+
+    createdAt: {
+        type: Date,
+        default: Date.now
+    }
+});
+
 const userSchema = new Schema({
     name: {
         type: String,
         required: true,
         trim: true
     },
+
     userName: {
         type: String,
         required: true,
         trim: true
     },
+
     email: {
         type: String,
         required: true,
@@ -59,38 +97,65 @@ const userSchema = new Schema({
         trim: true,
         index: true
     },
+
     phoneNumber: {
         type: String,
         required: true,
         trim: true
     },
+
     password: {
         type: String,
         required: true
     },
-      cart:{
-    items: [{
-      productId: {type: Schema.Types.ObjectId, ref: 'Product', required: true},
-      productImage: {type: String, default: ''},
-      quantity: {type: Number, required: true},
-      productname: {type: String, required: true}
-    }]
-  },
+
+    cart: {
+        items: [{
+            productId: {
+                type: Schema.Types.ObjectId,
+                ref: 'Product',
+                required: true
+            },
+            productImage: {
+                type: String,
+                default: ''
+            },
+            quantity: {
+                type: Number,
+                required: true
+            },
+            productname: {
+                type: String,
+                required: true
+            }
+        }]
+    },
+
+    // User notifications
+    notifications: {
+        type: [notificationSchema],
+        default: []
+    },
+
     resetToken: String,
     resetExpire: Date,
+
     sellerStatus: {
         type: String,
         enum: ['none', 'pending', 'approved', 'rejected'],
         default: 'none'
     },
+
     sellerApplication: {
         type: sellerApplicationSchema,
         default: null
     }
+
 }, {
     timestamps: true
 });
 
+// Add product to cart
 userSchema.methods.addToCart = function(product) {
     const cartProductIndex = this.cart.items.findIndex(item => {
         return item.productId.toString() === product._id.toString();
@@ -99,18 +164,14 @@ userSchema.methods.addToCart = function(product) {
     const updatedCartItems = [...this.cart.items];
 
     if (cartProductIndex >= 0) {
-
         updatedCartItems[cartProductIndex].quantity += 1;
-
     } else {
-
         updatedCartItems.push({
             productId: product._id,
             productImage: product.imageUrl || '',
             productname: product.title,
             quantity: 1
         });
-
     }
 
     this.cart = {
@@ -118,6 +179,20 @@ userSchema.methods.addToCart = function(product) {
     };
 
     return this.save();
+};
+
+// Add notification to user
+userSchema.methods.addNotification = function(notification) {
+    this.notifications.unshift(notification);
+
+    return this.save();
+};
+
+// Get unread notification count
+userSchema.methods.getUnreadNotificationCount = function() {
+    return this.notifications.filter(notification => {
+        return !notification.isRead;
+    }).length;
 };
 
 module.exports = mongoose.model('User', userSchema);

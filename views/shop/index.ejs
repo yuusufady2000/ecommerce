@@ -79,6 +79,10 @@
                     Explore products recently added to the marketplace.
                 </p>
             </div>
+             <button type="button" id="enableNotifications" class="notification-btn">
+    <i class="fa-solid fa-bell"></i>
+    Enable Notifications
+</button>
 
             <span class="market-products-count">
                 <%= prods.length %>
@@ -175,7 +179,7 @@
                             </div>
 
                             <a
-                                href="/products/<%= product._id %>"
+                                href="/detail/<%= product._id %>"
                                 class="market-product-button"
                             >
                                 View Details

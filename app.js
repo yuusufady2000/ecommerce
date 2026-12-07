@@ -1,4 +1,6 @@
 require('dotenv').config();
+console.log('OneSignal App ID loaded:', !!process.env.ONESIGNAL_APP_ID);
+console.log('OneSignal API Key loaded:', !!process.env.ONESIGNAL_REST_API_KEY);
 const express = require('express');
 const app = express();
 const mongoose = require('mongoose');
@@ -18,11 +20,12 @@ const authController = require('./routes/auth');
 const shopRoutes = require('./routes/shop');
 const adminAuth = require('./routes/authAdmin');
 const adminRoutes = require('./routes/admin');
+const notificationRoutes = require('./routes/notification');
 
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
 
-app.use(express.urlencoded({ extended: false }));
+app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 app.use(express.static(path.join(__dirname, "public")));
 app.use(cookieParser());
@@ -30,7 +33,7 @@ app.use(cookieParser());
 const store = MongoStore.create({
     mongoUrl: MONGODB_URL,
     collectionName: "sessions",
-    ttl: 20 * 60 * 60,
+    ttl: 5 * 60 * 60,
     autoRemove: "native"
 });
 
@@ -43,7 +46,7 @@ app.use(session({
     rolling: true,
     proxy: true,
     cookie: {
-        maxAge: 20 * 60 * 60 * 1000,
+        maxAge: 5 * 60 * 60 * 1000,
         httpOnly: true,
         secure: process.env.NODE_ENV === "production",
         sameSite: "lax",
@@ -140,7 +143,8 @@ app.use((req, res, next) => {
 app.use(authController);
 app.use(shopRoutes);
 app.use(adminAuth);
-app.use('/admin',adminRoutes);
+app.use(adminRoutes);
+app.use(notificationRoutes);
 
 app.get("/", (req, res) => {
     res.redirect("/");

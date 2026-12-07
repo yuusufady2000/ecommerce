@@ -9,6 +9,7 @@ exports.isAdmin = (req, res, next) => {
     Admin.findById(req.session.adminId)
         .then(admin => {
             if (!admin || admin.email !== process.env.ADMIN_EMAIL.toLowerCase()) {
+                
                 req.session.adminId = null;
                 return res.redirect('/admin/login');
             }
