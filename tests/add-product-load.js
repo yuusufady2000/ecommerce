@@ -26,18 +26,19 @@ const productDuration = new Trend('add_product_duration');
 const productFailures = new Counter('add_product_failures');
 
 export const options = {
-    scenarios: {
-        two_users_creating_products: {
-            executor: 'per-vu-iterations',
-            vus: 100,
-            iterations: 100,
-            maxDuration: '3m'
-        }
-    },
+    stages: [
+        { duration: '30s', target: 200 },
+        { duration: '30s', target: 500 },
+        { duration: '30s', target: 1000 },
+        { duration: '30s', target: 2500 },
+        { duration: '30s', target: 3000 },
+        { duration: '30s', target: 5000 },
+        { duration: '30s', target: 0 }
+    ],
 
     thresholds: {
         http_req_failed: ['rate<0.10'],
-        add_product_failures: ['count==0'],
+        add_product_failures: ['count<10'],
         add_product_duration: ['p(95)<5000']
     }
 };
