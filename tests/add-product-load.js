@@ -27,12 +27,12 @@ const productFailures = new Counter('add_product_failures');
 
 export const options = {
     stages: [
-        { duration: '30s', target: 200 },
-        { duration: '30s', target: 500 },
         { duration: '30s', target: 1000 },
-        { duration: '30s', target: 2500 },
+        { duration: '30s', target: 2000 },
         { duration: '30s', target: 3000 },
+        { duration: '30s', target: 4500 },
         { duration: '30s', target: 5000 },
+        { duration: '30s', target: 6000 },
         { duration: '30s', target: 0 }
     ],
 
