@@ -4,34 +4,49 @@ import { check, sleep } from 'k6';
 import { Trend, Counter } from 'k6/metrics';
 
 const BASE_URL = (__ENV.K6_BASE_URL || '').replace(/\/$/, '');
-const LOGIN = __ENV.K6_LOGIN;
-const PASSWORD = __ENV.K6_PASSWORD;
 
-if (!BASE_URL || !LOGIN || !PASSWORD) {
-    throw new Error('Set K6_BASE_URL, K6_LOGIN and K6_PASSWORD first.');
+const USERS = [
+    {
+        email: __ENV.K6_USER1,
+        password: __ENV.K6_PASSWORD1
+    },
+    {
+        email: __ENV.K6_USER2,
+        password: __ENV.K6_PASSWORD2
+    }
+];
+
+if (!BASE_URL || USERS.some(user => !user.email || !user.password)) {
+    throw new Error(
+        'Set K6_BASE_URL, K6_USER1, K6_PASSWORD1, K6_USER2 and K6_PASSWORD2.'
+    );
 }
 
 const productDuration = new Trend('add_product_duration');
 const productFailures = new Counter('add_product_failures');
 
 export const options = {
-   stages: [
-    { duration: '30s', target: 10 },
-    { duration: '30s', target: 25 },
-    { duration: '30s', target: 75 },
-    { duration: '30s', target: 105 },
-    { duration: '30s', target: 500 },
-    { duration: '30s', target: 0 }
-],
+    scenarios: {
+        two_users_creating_products: {
+            executor: 'per-vu-iterations',
+            vus: 2,
+            iterations: 1,
+            maxDuration: '3m'
+        }
+    },
 
     thresholds: {
         http_req_failed: ['rate<0.10'],
-        add_product_failures: ['count<100']
+        add_product_failures: ['count==0'],
+        add_product_duration: ['p(95)<5000']
     }
 };
 
-// Get the CSRF token from an EJS page.
 function getCsrfToken(response) {
+    if (!response || typeof response.body !== 'string') {
+        return null;
+    }
+
     const match = response.body.match(
         /name="_csrf"\s+value="([^"]+)"/i
     );
@@ -39,59 +54,54 @@ function getCsrfToken(response) {
     return match ? match[1] : null;
 }
 
-// Each virtual user logs in once.
-// Its session cookie is retained for subsequent requests.
-function login() {
+function login(user) {
     const loginPage = http.get(`${BASE_URL}/login`, {
         redirects: 0
     });
 
     const loginToken = getCsrfToken(loginPage);
 
-    if (!loginToken) {
-        console.error(`VU ${__VU}: Could not get login CSRF token.`);
+    if (loginPage.status !== 200 || !loginToken) {
+        console.error(`User ${__VU}: Could not load login form.`);
         return false;
     }
 
     const loginResponse = http.post(
         `${BASE_URL}/login`,
         {
-            identifier: LOGIN,
-            password: PASSWORD,
+            identifier: user.email,
+            password: user.password,
             _csrf: loginToken
         },
         {
-            headers: {
-                'Content-Type': 'application/x-www-form-urlencoded'
-            },
             redirects: 0
         }
     );
 
-    const loginSucceeded = check(loginResponse, {
-        'login returned redirect': (r) =>
+    const loginRedirect = check(loginResponse, {
+        'login returned redirect': r =>
             r.status === 302 || r.status === 303
     });
 
-    if (!loginSucceeded) {
+    if (!loginRedirect) {
         console.error(
-            `VU ${__VU}: Login failed. Status: ${loginResponse.status}`
+            `User ${__VU}: Login failed. Status: ${loginResponse.status}`
         );
         return false;
     }
 
-    // Confirm that this session can access the seller page.
     const sellerPage = http.get(`${BASE_URL}/add-product`, {
         redirects: 0
     });
 
     const sellerAccess = check(sellerPage, {
-        'approved seller can access add-product': (r) => r.status === 200
+        'approved seller can access product form': r =>
+            r.status === 200
     });
 
     if (!sellerAccess) {
         console.error(
-            `VU ${__VU}: Cannot access add-product. Status: ${sellerPage.status}`
+            `User ${__VU}: Seller access failed. Status: ${sellerPage.status}, Location: ${sellerPage.headers.Location || 'none'}`
         );
         return false;
     }
@@ -99,19 +109,24 @@ function login() {
     return true;
 }
 
-let authenticated = false;
+// Both VUs receive the same release time.
+export function setup() {
+    return {
+        releaseAt: Date.now() + 90000
+    };
+}
 
-export default function () {
-    if (!authenticated) {
-        authenticated = login();
+export default function (data) {
+    const user = USERS[__VU - 1];
 
-        if (!authenticated) {
-            sleep(2);
-            return;
-        }
+    console.log(`User ${__VU} starting login: ${user.email}`);
+
+    if (!login(user)) {
+        productFailures.add(1);
+        return;
     }
 
-    // Fetch a fresh CSRF token for each product submission.
+    // Load the product form and obtain its CSRF token.
     const formPage = http.get(`${BASE_URL}/add-product`, {
         redirects: 0
     });
@@ -120,21 +135,28 @@ export default function () {
 
     if (formPage.status !== 200 || !csrfToken) {
         productFailures.add(1);
-        console.error(
-            `VU ${__VU}: Could not load product form. Status: ${formPage.status}`
-        );
-        sleep(1);
+        console.error(`User ${__VU}: Could not prepare product form.`);
         return;
     }
 
+    console.log(`User ${__VU} is ready to create a product.`);
+
+    // Wait until both users reach the shared release time.
+    const waitTime = Math.max(
+        0,
+        (data.releaseAt - Date.now()) / 1000
+    );
+
+    sleep(waitTime);
+
     const uniqueTitle =
-        `K6 Test Product VU-${__VU}-ITER-${__ITER}-${Date.now()}`;
+        `K6 TWO USER TEST VU-${__VU}-${Date.now()}`;
 
     const productData = {
         _csrf: csrfToken,
         title: uniqueTitle,
         price: '15000',
-        description: 'Product created during a controlled k6 load test.',
+        description: 'Product created during a two-user concurrency test.',
         phoneNumber: '08012345678',
         category: 'Electronics',
         subcategory: 'Mobile Phones',
@@ -142,13 +164,12 @@ export default function () {
         isNegotiable: 'false'
     };
 
+    console.log(`User ${__VU} submitting: ${uniqueTitle}`);
+
     const response = http.post(
         `${BASE_URL}/add-product`,
         productData,
         {
-            headers: {
-                'Content-Type': 'application/x-www-form-urlencoded'
-            },
             redirects: 0,
             tags: {
                 name: 'POST /add-product'
@@ -159,20 +180,25 @@ export default function () {
     productDuration.add(response.timings.duration);
 
     const success = check(response, {
-        'product submission returned redirect': (r) =>
+        'product submission returned redirect': r =>
             r.status === 302 || r.status === 303,
-        'redirect points to add-product': (r) => {
-            const location = r.headers.Location || r.headers.location || '';
+        'redirect points to add-product': r => {
+            const location =
+                r.headers.Location || r.headers.location || '';
+
             return location.includes('/add-product');
         }
     });
 
     if (!success) {
         productFailures.add(1);
+
         console.error(
-            `VU ${__VU}: Product submission failed. Status: ${response.status}`
+            `User ${__VU}: Product submission failed. Status: ${response.status}`
+        );
+    } else {
+        console.log(
+            `User ${__VU}: Submission returned redirect. Product: ${uniqueTitle}`
         );
     }
-
-    sleep(1);
 }
