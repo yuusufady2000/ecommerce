@@ -29,8 +29,8 @@ export const options = {
     scenarios: {
         two_users_creating_products: {
             executor: 'per-vu-iterations',
-            vus: 2,
-            iterations: 1,
+            vus: 100,
+            iterations: 100,
             maxDuration: '3m'
         }
     },
