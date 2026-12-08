@@ -18,9 +18,9 @@ export const options = {
    stages: [
     { duration: '30s', target: 10 },
     { duration: '30s', target: 25 },
-    { duration: '30s', target: 50 },
     { duration: '30s', target: 75 },
-    { duration: '30s', target: 100 },
+    { duration: '30s', target: 105 },
+    { duration: '30s', target: 500 },
     { duration: '30s', target: 0 }
 ],
 
