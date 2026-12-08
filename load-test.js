@@ -1,15 +1,14 @@
-
 import http from 'k6/http';
 import { check, sleep } from 'k6';
 
 export const options = {
-    vus: 50,
+    vus: 30,
     duration: '30s',
 };
 
 export default function () {
     const response = http.get(
-        'https://YOUR-APP.onrender.com/index'
+        'https://ecommerce-1-vfo7.onrender.com/'
     );
 
     check(response, {

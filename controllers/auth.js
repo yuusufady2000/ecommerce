@@ -32,12 +32,13 @@ exports.getLogin = (req, res, next) => {
 
 
 exports.postLogin = (req, res, next) => {
+    const loginStartedAt = Date.now();
+
     const identifier = String(
         req.body.identifier || req.body.email || req.body.userName || ''
     ).trim();
 
     const password = req.body.password;
-
     const errors = validationResult(req);
 
     if (!errors.isEmpty()) {
@@ -45,11 +46,11 @@ exports.postLogin = (req, res, next) => {
             path: '/login',
             pageTitle: 'Login',
             errorMessage: errors.array()[0].msg,
-            oldInput: {
-                identifier: identifier
-            }
+            oldInput: { identifier }
         });
     }
+
+    const lookupStartedAt = Date.now();
 
     User.findOne({
         $or: [
@@ -58,34 +59,58 @@ exports.postLogin = (req, res, next) => {
         ]
     })
         .then(user => {
+            console.log(
+                `[LOGIN PERF] User lookup: ${Date.now() - lookupStartedAt}ms`
+            );
+
             if (!user) {
+                console.log(
+                    `[LOGIN PERF] Total failed login: ${Date.now() - loginStartedAt}ms`
+                );
+
                 return res.status(422).render('auth/login', {
                     path: '/login',
                     pageTitle: 'Login',
                     errorMessage: 'Invalid Credential.',
-                    oldInput: {
-                        identifier: identifier
-                    }
+                    oldInput: { identifier }
                 });
             }
 
+            const bcryptStartedAt = Date.now();
+
             return bcrypt.compare(password, user.password)
                 .then(doMatch => {
+                    console.log(
+                        `[LOGIN PERF] Bcrypt comparison: ${Date.now() - bcryptStartedAt}ms`
+                    );
+
                     if (!doMatch) {
+                        console.log(
+                            `[LOGIN PERF] Total failed login: ${Date.now() - loginStartedAt}ms`
+                        );
+
                         return res.status(422).render('auth/login', {
                             path: '/login',
                             pageTitle: 'Login',
                             errorMessage: 'Invalid email/username or password.',
-                            oldInput: {
-                                identifier: identifier
-                            }
+                            oldInput: { identifier }
                         });
                     }
 
                     req.session.isLoggedIn = true;
                     req.session.user = user;
 
+                    const sessionStartedAt = Date.now();
+
                     return req.session.save(err => {
+                        console.log(
+                            `[LOGIN PERF] Session save: ${Date.now() - sessionStartedAt}ms`
+                        );
+
+                        console.log(
+                            `[LOGIN PERF] Total successful login: ${Date.now() - loginStartedAt}ms`
+                        );
+
                         if (err) {
                             return next(err);
                         }
@@ -96,6 +121,7 @@ exports.postLogin = (req, res, next) => {
         })
         .catch(err => next(err));
 };
+
 
 
 exports.postSignup = (req, res, next) => {
