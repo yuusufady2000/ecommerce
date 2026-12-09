@@ -8,8 +8,8 @@ const PASSWORD = __ENV.K6_PASSWORD;
 
 export const options = {
     stages: [
-        { duration: '30s', target: 5 },
-        { duration: '1m', target: 10 },
+        { duration: '30s', target: 100 },
+        { duration: '1m', target: 500 },
         { duration: '30s', target: 0 },
     ],
     thresholds: {

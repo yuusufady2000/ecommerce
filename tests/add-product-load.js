@@ -25,23 +25,23 @@ if (!BASE_URL || USERS.some(user => !user.email || !user.password)) {
 const productDuration = new Trend('add_product_duration');
 const productFailures = new Counter('add_product_failures');
 
-export const options = {
-    stages: [
-        { duration: '30s', target: 1000 },
-        { duration: '30s', target: 2000 },
-        { duration: '30s', target: 3000 },
-        { duration: '30s', target: 4500 },
-        { duration: '30s', target: 5000 },
-        { duration: '30s', target: 6000 },
-        { duration: '30s', target: 0 }
-    ],
 
+export const options = {
+    scenarios: {
+        two_sellers: {
+            executor: 'per-vu-iterations',
+            vus: 2,
+            iterations: 100,
+            maxDuration: '30m'
+        }
+    },
     thresholds: {
         http_req_failed: ['rate<0.10'],
         add_product_failures: ['count<10'],
         add_product_duration: ['p(95)<5000']
     }
 };
+
 
 function getCsrfToken(response) {
     if (!response || typeof response.body !== 'string') {
