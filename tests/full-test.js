@@ -2,7 +2,7 @@
 import http from 'k6/http';
 import { check, sleep } from 'k6';
 
-const BASE_URL = __ENV.K6_BASE_URL || 'https://ecommerce-1-vfo7.onrender.com';
+const BASE_URL = __ENV.K6_BASE_URL || 'https://ecommerce.pxxlspace.cv/';
 const LOGIN = __ENV.K6_LOGIN;
 const PASSWORD = __ENV.K6_PASSWORD;
 
