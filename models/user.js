@@ -195,4 +195,25 @@ userSchema.methods.getUnreadNotificationCount = function() {
     }).length;
 };
 
+
+userSchema.methods.cartDeleteItem = function(productId) {
+    const updatedCartItems = this.cart.items.filter(item => {
+        if (!item.productId) {
+            return false;
+        }
+
+        return item.productId.toString() !== productId.toString();
+    });
+
+    this.cart.items = updatedCartItems;
+
+    return this.save();
+};
+
+
+userSchema.methods.clearCart = function() {
+    this.cart = { items: [] };
+    return this.save();
+}
+
 module.exports = mongoose.model('User', userSchema);

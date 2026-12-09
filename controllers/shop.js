@@ -161,4 +161,32 @@ exports.postAddToCart = (req, res, next) => {
         req.flash('cartError', 'An error occurred while adding the product to the cart. Please try again.');
         return res.redirect('/products');
     })
-}
+};
+
+
+exports.cartDelete = (req, res, next) => {
+    const userId = req.user ? req.user._id : null;
+
+    if (!userId) {
+        req.flash('cartError', 'You must be logged in to remove products from the cart.');
+        return res.redirect('/login');
+    }
+
+    const productId = req.params.productId;
+
+    if (!productId || !require('mongoose').Types.ObjectId.isValid(productId)) {
+        req.flash('cartError', 'Invalid product.');
+        return res.redirect('/cart');
+    }
+
+    req.user.cartDeleteItem(productId)
+        .then(() => {
+            req.flash('cartSuccess', 'Product removed from cart successfully.');
+            return res.redirect('/cart');
+        })
+        .catch(err => {
+            console.error(err);
+            req.flash('cartError', 'An error occurred while removing the product from the cart. Please try again.');
+            return res.redirect('/cart');
+        });
+};
