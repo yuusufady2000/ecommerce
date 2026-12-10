@@ -1,11 +1,14 @@
 const Product =  require('../models/product');
 const User =  require('../models/user');
 
-exports.getIndex = (req, res, next) => {
+exports.getIndex = async (req, res, next) => {
     const page = Number(req.query.page) || 1;
-    const perPage = 30;
+    const perPage = 40;
+const activeSellerIds = await User.distinct('_id');
 
-    Product.find()
+const products = await Product.find({
+    userId: { $in: activeSellerIds }
+}).populate('userId')
         .sort({ createdAt: -1 })
         .skip((page - 1) * perPage)
         .limit(perPage)
