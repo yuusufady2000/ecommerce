@@ -1,4 +1,4 @@
- 
+
 <%- include("../includes/head.ejs") %>
 
 <title><%= pageTitle || 'Notifications' %> | Zeal Marketplace</title>
@@ -14,15 +14,16 @@
 
 <%
     const notificationList = notifications || [];
-    const currentFilter = activeFilter || 'all';
     const unread = Number(unreadCount) || 0;
+
+    const accountNotifications = notificationList.filter(notification => notification.type === 'account');
+    const productNotifications = notificationList.filter(notification => notification.type === 'product');
 %>
 
 <main class="notification-page">
 
     <div class="notification-container">
 
-        <!-- Page Header -->
         <div class="notification-header">
             <div>
                 <span class="notification-eyebrow">YOUR ACTIVITY</span>
@@ -44,9 +45,7 @@
             <% } %>
         </div>
 
-        <!-- Notification Summary -->
         <div class="notification-summary">
-
             <div class="summary-icon">
                 <i class="fa-regular fa-bell"></i>
             </div>
@@ -57,155 +56,351 @@
                 </strong>
                 <span>Here are your latest updates.</span>
             </div>
-
         </div>
 
-        <!-- Notification Filters -->
-        <div class="notification-filters">
+        <div class="notification-tabs" role="tablist" aria-label="Notification categories">
 
-            <a
-                href="/notification?type=all"
-                class="filter-link <%= currentFilter === 'all' ? 'active' : '' %>">
-                All
-                <span><%= (notifications || []).length %></span>
-            </a>
+            <button
+                type="button"
+                class="notification-tab active"
+                data-tab="all"
+                role="tab"
+                aria-selected="true">
+                <i class="fa-solid fa-layer-group"></i>
+                <span>All</span>
+                <span class="tab-count"><%= notificationList.length %></span>
+            </button>
 
-            <a
-                href="/notification?type=account"
-                class="filter-link <%= currentFilter === 'account' ? 'active' : '' %>">
+            <button
+                type="button"
+                class="notification-tab"
+                data-tab="account"
+                role="tab"
+                aria-selected="false">
                 <i class="fa-regular fa-user"></i>
-                Account
-            </a>
+                <span>Account</span>
+                <span class="tab-count"><%= accountNotifications.length %></span>
+            </button>
 
-            <a
-                href="/notification?type=product"
-                class="filter-link <%= currentFilter === 'product' ? 'active' : '' %>">
+            <button
+                type="button"
+                class="notification-tab"
+                data-tab="product"
+                role="tab"
+                aria-selected="false">
                 <i class="fa-solid fa-box-open"></i>
-                Product
-            </a>
+                <span>Product</span>
+                <span class="tab-count"><%= productNotifications.length %></span>
+            </button>
+
+            <div class="notification-tab-indicator"></div>
 
         </div>
 
-        <!-- Notifications List -->
-        <section class="notification-list">
+        <div class="notification-slider">
 
-            <% if (notificationList.length > 0) { %>
+            <div class="notification-track">
 
-                <% notificationList.forEach(notification => { %>
+                <section class="notification-panel" data-panel="all" role="tabpanel">
 
-                    <article class="notification-item <%= notification.isRead ? 'read' : 'unread' %>">
+                    <% if (notificationList.length > 0) { %>
 
-                        <div class="notification-icon <%= notification.type === 'account' ? 'account-icon' : 'product-icon' %>">
+                        <% notificationList.forEach(notification => { %>
 
-                            <% if (notification.type === 'account') { %>
-                                <i class="fa-regular fa-user"></i>
-                            <% } else { %>
-                                <i class="fa-solid fa-box-open"></i>
-                            <% } %>
+                            <article class="notification-item <%= notification.isRead ? 'read' : 'unread' %>">
 
-                        </div>
+                                <div class="notification-icon <%= notification.type === 'account' ? 'account-icon' : 'product-icon' %>">
+                                    <% if (notification.type === 'account') { %>
+                                        <i class="fa-regular fa-user"></i>
+                                    <% } else { %>
+                                        <i class="fa-solid fa-box-open"></i>
+                                    <% } %>
+                                </div>
 
-                        <div class="notification-content">
+                                <div class="notification-content">
 
-                            <div class="notification-title-row">
+                                    <div class="notification-title-row">
+                                        <h3><%= notification.title %></h3>
 
-                                <h3><%= notification.title %></h3>
+                                        <% if (!notification.isRead) { %>
+                                            <span class="unread-indicator"></span>
+                                        <% } %>
+                                    </div>
 
-                                <% if (!notification.isRead) { %>
-                                    <span class="unread-indicator"></span>
-                                <% } %>
+                                    <p><%= notification.message %></p>
 
-                            </div>
+                                    <div class="notification-meta">
+                                        <span class="notification-category">
+                                            <%= notification.type === 'account' ? 'Account' : 'Product' %>
+                                        </span>
 
-                            <p><%= notification.message %></p>
+                                        <span class="notification-date">
+                                            <i class="fa-regular fa-clock"></i>
+                                            <%= new Date(notification.createdAt).toLocaleString('en-NG', {
+                                                day: 'numeric',
+                                                month: 'short',
+                                                year: 'numeric',
+                                                hour: '2-digit',
+                                                minute: '2-digit'
+                                            }) %>
+                                        </span>
+                                    </div>
 
-                            <div class="notification-meta">
+                                    <div class="notification-actions">
 
-                                <span class="notification-category">
-                                    <%= notification.type === 'account' ? 'Account' : 'Product' %>
-                                </span>
-
-                                <span class="notification-date">
-                                    <i class="fa-regular fa-clock"></i>
-                                    <%= new Date(notification.createdAt).toLocaleString('en-NG', {
-                                        day: 'numeric',
-                                        month: 'short',
-                                        year: 'numeric',
-                                        hour: '2-digit',
-                                        minute: '2-digit'
-                                    }) %>
-                                </span>
-
-                            </div>
-
-                            <div class="notification-actions">
-
-                                <% if (notification.link) { %>
-                                    <a
-                                        href="<%= notification.link %>"
-                                        class="notification-view-link">
-                                        View details
-                                        <i class="fa-solid fa-arrow-right"></i>
-                                    </a>
-                                <% } %>
-
-                                <% if (!notification.isRead) { %>
-                                    <form
-                                        action="/notificationId/read/<%= notification._id %>"
-                                        method="POST">
-
-                                        <% if (typeof csrfToken !== 'undefined') { %>
-                                            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                        <% if (notification.link) { %>
+                                            <a href="<%= notification.link %>" class="notification-view-link">
+                                                View details
+                                                <i class="fa-solid fa-arrow-right"></i>
+                                            </a>
                                         <% } %>
 
-                                        <button type="submit" class="mark-read-button">
-                                            Mark as read
-                                        </button>
+                                        <% if (!notification.isRead) { %>
+                                            <form action="/notificationId/read/<%= notification._id %>" method="POST">
+                                                <% if (typeof csrfToken !== 'undefined') { %>
+                                                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                                <% } %>
 
-                                    </form>
-                                <% } %>
+                                                <button type="submit" class="mark-read-button">
+                                                    Mark as read
+                                                </button>
+                                            </form>
+                                        <% } %>
 
+                                    </div>
+
+                                </div>
+
+                            </article>
+
+                        <% }) %>
+
+                    <% } else { %>
+
+                        <div class="notification-empty">
+                            <div class="empty-icon">
+                                <i class="fa-regular fa-bell-slash"></i>
                             </div>
-
+                            <h2>No notifications yet</h2>
+                            <p>When something happens in your account or marketplace, your notifications will appear here.</p>
                         </div>
 
-                    </article>
+                    <% } %>
 
-                <% }) %>
+                </section>
 
-            <% } else { %>
 
-                <div class="notification-empty">
+                <section class="notification-panel" data-panel="account" role="tabpanel">
 
-                    <div class="empty-icon">
-                        <i class="fa-regular fa-bell-slash"></i>
-                    </div>
+                    <% if (accountNotifications.length > 0) { %>
 
-                    <h2>No notifications yet</h2>
+                        <% accountNotifications.forEach(notification => { %>
 
-                    <p>
-                        <% if (currentFilter === 'account') { %>
-                            You don't have any account notifications at the moment.
-                        <% } else if (currentFilter === 'product') { %>
-                            You don't have any product notifications at the moment.
-                        <% } else { %>
-                            When something happens in your account or marketplace,
-                            your notifications will appear here.
-                        <% } %>
-                    </p>
+                            <article class="notification-item <%= notification.isRead ? 'read' : 'unread' %>">
 
-                    <a href="/all" class="empty-back-link">
-                        View all notifications
-                    </a>
+                                <div class="notification-icon account-icon">
+                                    <i class="fa-regular fa-user"></i>
+                                </div>
 
-                </div>
+                                <div class="notification-content">
 
-            <% } %>
+                                    <div class="notification-title-row">
+                                        <h3><%= notification.title %></h3>
 
-        </section>
+                                        <% if (!notification.isRead) { %>
+                                            <span class="unread-indicator"></span>
+                                        <% } %>
+                                    </div>
+
+                                    <p><%= notification.message %></p>
+
+                                    <div class="notification-meta">
+                                        <span class="notification-category">Account</span>
+
+                                        <span class="notification-date">
+                                            <i class="fa-regular fa-clock"></i>
+                                            <%= new Date(notification.createdAt).toLocaleString('en-NG', {
+                                                day: 'numeric',
+                                                month: 'short',
+                                                year: 'numeric',
+                                                hour: '2-digit',
+                                                minute: '2-digit'
+                                            }) %>
+                                        </span>
+                                    </div>
+
+                                    <div class="notification-actions">
+
+                                        <% if (notification.link) { %>
+                                            <a href="<%= notification.link %>" class="notification-view-link">
+                                                View details
+                                                <i class="fa-solid fa-arrow-right"></i>
+                                            </a>
+                                        <% } %>
+
+                                        <% if (!notification.isRead) { %>
+                                            <form action="/notificationId/read/<%= notification._id %>" method="POST">
+                                                <% if (typeof csrfToken !== 'undefined') { %>
+                                                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                                <% } %>
+
+                                                <button type="submit" class="mark-read-button">
+                                                    Mark as read
+                                                </button>
+                                            </form>
+                                        <% } %>
+
+                                    </div>
+
+                                </div>
+
+                            </article>
+
+                        <% }) %>
+
+                    <% } else { %>
+
+                        <div class="notification-empty">
+                            <div class="empty-icon">
+                                <i class="fa-regular fa-user"></i>
+                            </div>
+                            <h2>No account notifications</h2>
+                            <p>You don't have any account notifications at the moment.</p>
+                        </div>
+
+                    <% } %>
+
+                </section>
+
+
+                <section class="notification-panel" data-panel="product" role="tabpanel">
+
+                    <% if (productNotifications.length > 0) { %>
+
+                        <% productNotifications.forEach(notification => { %>
+
+                            <article class="notification-item <%= notification.isRead ? 'read' : 'unread' %>">
+
+                                <div class="notification-icon product-icon">
+                                    <i class="fa-solid fa-box-open"></i>
+                                </div>
+
+                                <div class="notification-content">
+
+                                    <div class="notification-title-row">
+                                        <h3><%= notification.title %></h3>
+
+                                        <% if (!notification.isRead) { %>
+                                            <span class="unread-indicator"></span>
+                                        <% } %>
+                                    </div>
+
+                                    <p><%= notification.message %></p>
+
+                                    <div class="notification-meta">
+                                        <span class="notification-category">Product</span>
+
+                                        <span class="notification-date">
+                                            <i class="fa-regular fa-clock"></i>
+                                            <%= new Date(notification.createdAt).toLocaleString('en-NG', {
+                                                day: 'numeric',
+                                                month: 'short',
+                                                year: 'numeric',
+                                                hour: '2-digit',
+                                                minute: '2-digit'
+                                            }) %>
+                                        </span>
+                                    </div>
+
+                                    <div class="notification-actions">
+
+                                        <% if (notification.link) { %>
+                                            <a href="<%= notification.link %>" class="notification-view-link">
+                                                View details
+                                                <i class="fa-solid fa-arrow-right"></i>
+                                            </a>
+                                        <% } %>
+
+                                        <% if (!notification.isRead) { %>
+                                            <form action="/notificationId/read/<%= notification._id %>" method="POST">
+                                                <% if (typeof csrfToken !== 'undefined') { %>
+                                                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                                <% } %>
+
+                                                <button type="submit" class="mark-read-button">
+                                                    Mark as read
+                                                </button>
+                                            </form>
+                                        <% } %>
+
+                                    </div>
+
+                                </div>
+
+                            </article>
+
+                        <% }) %>
+
+                    <% } else { %>
+
+                        <div class="notification-empty">
+                            <div class="empty-icon">
+                                <i class="fa-solid fa-box-open"></i>
+                            </div>
+                            <h2>No product notifications</h2>
+                            <p>You don't have any product notifications at the moment.</p>
+                        </div>
+
+                    <% } %>
+
+                </section>
+
+            </div>
+
+        </div>
 
     </div>
 
 </main>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const tabs = document.querySelectorAll('.notification-tab');
+    const track = document.querySelector('.notification-track');
+    const indicator = document.querySelector('.notification-tab-indicator');
+
+    const tabPositions = {
+        all: 0,
+        account: 1,
+        product: 2
+    };
+
+    function activateTab(tabName) {
+        const position = tabPositions[tabName];
+
+        if (position === undefined) {
+            return;
+        }
+
+        tabs.forEach(tab => {
+            const isActive = tab.dataset.tab === tabName;
+
+            tab.classList.toggle('active', isActive);
+            tab.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        });
+
+        track.style.transform = `translateX(-${position * 33.333333}%)`;
+        indicator.style.transform = `translateX(${position * 100}%)`;
+    }
+
+    tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+            activateTab(tab.dataset.tab);
+        });
+    });
+
+    activateTab('all');
+});
+</script>
 
 <%- include("../includes/end.ejs") %>

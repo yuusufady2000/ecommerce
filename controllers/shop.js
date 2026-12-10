@@ -71,40 +71,44 @@ exports.getMyProduct = (req,res,next) => {
 }
 
 
-exports.getProductDetails = (req, res, next) => {
+exports.getProductDetails = async (req, res, next) => {
     if (!req.user) {
         req.flash('error', 'You must be logged in to view product details.');
         return res.redirect('/login');
     }
 
-    const prodId = req.params.productId;
+    try {
+        const prodId = req.params.productId;
 
-    Product.findById(prodId)
-        .then(product => {
-            if (!product) {
-                req.flash('error', 'Product not found.');
-                return res.redirect('/products');
-            }
+        const product = await Product.findById(prodId)
+            .populate('userId');
 
-            return Product.find({
-                _id: { $ne: product._id },
-                category: product.category,
-                subcategory: product.subcategory
-            })
-                .limit(20)
-                .sort({ createdAt: -1 })
-                .populate('userId')
-                .then(similarAds => {
-                    res.render('shop/detail', {
-                        pageTitle: product.title,
-                        productDetail: product,
-                        similarAds: similarAds,
-                        path: '/detail',
-                        errorMessage: req.flash('error')[0] || null
-                    });
-                });
+        if (!product || !product.userId) {
+            req.flash('error', 'Product not found.');
+            return res.redirect('/products');
+        }
+
+        const similarAds = await Product.find({
+            _id: { $ne: product._id },
+            category: product.category,
+            subcategory: product.subcategory,
+            userId: { $in: await User.distinct('_id') }
         })
-        .catch(err => next(err));
+            .limit(20)
+            .sort({ createdAt: -1 })
+            .populate('userId');
+
+        res.render('shop/detail', {
+            pageTitle: product.title,
+            productDetail: product,
+            similarAds,
+            path: '/detail',
+            errorMessage: req.flash('error')[0] || null
+        });
+
+    } catch (err) {
+        next(err);
+    }
 };
 
 
@@ -120,23 +124,48 @@ exports.getProfile = (req,res,next) => {
     });
 };
 
-exports.getCart = (req, res, next) => {
-    if (!req.user) {
-        req.flash('error', 'You must be logged in to view the cart.');
-        return res.redirect('/login');
-    }
-    User.findById(req.user._id)
-        .populate('cart.items.productId')
-        .then(user => {
-            res.render('shop/cart', {
-                path: '/cart',
-                pageTitle: 'Cart',
-                cartItems: user.cart.items,
-                 successMessage: req.flash('cartSuccess')[0] || null,
-                errorMessage: req.flash('cartError')[0] || null,
+exports.getCart = async (req, res, next) => {
+    try {
+        if (!req.user) {
+            req.flash('error', 'You must be logged in to view the cart.');
+            return res.redirect('/login');
+        }
+
+        const user = await User.findById(req.user._id)
+            .populate({
+                path: 'cart.items.productId',
+                populate: {
+                    path: 'userId',
+                    model: 'User'
+                }
             });
-        })
-        .catch(err => next(err));
+
+        if (!user) {
+            req.flash('error', 'User account not found.');
+            return res.redirect('/login');
+        }
+
+        const originalItems = user.cart.items;
+
+        user.cart.items = originalItems.filter(item => {
+            return item.productId && item.productId.userId;
+        });
+
+        if (user.cart.items.length !== originalItems.length) {
+            await user.save();
+        }
+
+        res.render('shop/cart', {
+            path: '/cart',
+            pageTitle: 'Cart',
+            cartItems: user.cart.items,
+            successMessage: req.flash('cartSuccess')[0] || null,
+            errorMessage: req.flash('cartError')[0] || null
+        });
+
+    } catch (err) {
+        next(err);
+    }
 };
 
 exports.postAddToCart = (req, res, next) => {

@@ -5,6 +5,18 @@ const EmailOtp = require('../models/emailOtp');
 const { validationResult } = require('express-validator');
 const sendEmail = require('../util/sendgrid');
 const crypto = require('crypto');
+const {sendPushNotification} = require('../util/onesignal');
+const notificationController = require('./notification');
+
+const createSellerNotification = async (userId, notification) => {
+    try {
+        return await notificationController.createNotification(userId, notification);
+    } catch (error) {
+        console.error('Notification creation failed:', error);
+        throw error;
+    }
+};
+
 
 exports.getSignup = (req, res, next) => {
     res.render('auth/signup', {
@@ -17,22 +29,30 @@ exports.getSignup = (req, res, next) => {
 };
 
 exports.getLogin = (req, res, next) => {
-     const errorMessages = req.flash('error');
+    if (req.session.isLoggedIn) {
+        req.flash('error', 'You are already logged in. Please log out before logging into another account.');
+        return res.redirect('/');
+    }
+
+    const errorMessages = req.flash('error');
+
     res.render('auth/login', {
         pageTitle: 'Login',
         path: '/login',
-         errorMessage: errorMessages.length ? errorMessages[0] : null,
-          oldInput: {
+        errorMessage: errorMessages.length ? errorMessages[0] : null,
+        oldInput: {
             identifier: '',
             password: ''
         }
-        
     });
 };
 
 
-exports.postLogin = (req, res, next) => {
-    const loginStartedAt = Date.now();
+exports.postLogin = async (req, res, next) => {
+    if (req.session.isLoggedIn) {
+        req.flash('error', 'You are already logged in. Please log out before logging into another account.');
+        return res.redirect('/');
+    }
 
     const identifier = String(
         req.body.identifier || req.body.email || req.body.userName || ''
@@ -50,78 +70,82 @@ exports.postLogin = (req, res, next) => {
         });
     }
 
-    const lookupStartedAt = Date.now();
+    try {
+        const user = await User.findOne({
+            $or: [
+                { email: identifier.toLowerCase() },
+                { userName: identifier }
+            ]
+        });
 
-    User.findOne({
-        $or: [
-            { email: identifier.toLowerCase() },
-            { userName: identifier.toLowerCase() }
-        ]
-    })
-        .then(user => {
-            console.log(
-                `[LOGIN PERF] User lookup: ${Date.now() - lookupStartedAt}ms`
-            );
+        if (!user) {
+            return res.status(422).render('auth/login', {
+                path: '/login',
+                pageTitle: 'Login',
+                errorMessage: 'Invalid email/username or password.',
+                oldInput: { identifier }
+            });
+        }
 
-            if (!user) {
-                console.log(
-                    `[LOGIN PERF] Total failed login: ${Date.now() - loginStartedAt}ms`
-                );
+        const doMatch = await bcrypt.compare(password, user.password);
 
-                return res.status(422).render('auth/login', {
-                    path: '/login',
-                    pageTitle: 'Login',
-                    errorMessage: 'Invalid Credential.',
-                    oldInput: { identifier }
-                });
-            }
+        if (!doMatch) {
+            return res.status(422).render('auth/login', {
+                path: '/login',
+                pageTitle: 'Login',
+                errorMessage: 'Invalid email/username or password.',
+                oldInput: { identifier }
+            });
+        }
 
-            const bcryptStartedAt = Date.now();
+        req.session.isLoggedIn = true;
+        req.session.user = user;
 
-            return bcrypt.compare(password, user.password)
-                .then(doMatch => {
-                    console.log(
-                        `[LOGIN PERF] Bcrypt comparison: ${Date.now() - bcryptStartedAt}ms`
-                    );
+        await new Promise((resolve, reject) => {
+            req.session.save(err => {
+                if (err) {
+                    return reject(err);
+                }
 
-                    if (!doMatch) {
-                        console.log(
-                            `[LOGIN PERF] Total failed login: ${Date.now() - loginStartedAt}ms`
-                        );
+                resolve();
+            });
+        });
 
-                        return res.status(422).render('auth/login', {
-                            path: '/login',
-                            pageTitle: 'Login',
-                            errorMessage: 'Invalid email/username or password.',
-                            oldInput: { identifier }
-                        });
-                    }
+        try {
+            await notificationController.createNotification(user._id.toString(), {
+                type: 'account',
+                title: 'Login Notification',
+                message: `You logged in to your account on ${new Date().toLocaleString('en-NG')}. If this was not you, please change your password immediately or contact support.`,
+                link: '/notification'
+            });
+        } catch (notificationError) {
+            console.error('Login notification error:', notificationError);
+        }
 
-                    req.session.isLoggedIn = true;
-                    req.session.user = user;
+        try {
+            await sendEmail({
+                to: user.email,
+                subject: 'Login Notification',
+                text: 'You have logged in to your account. If this was not you, please change your password immediately or contact support.',
+                html: `
+                    <div style="font-family:Arial,sans-serif;max-width:500px;margin:auto;padding:25px;">
+                        <h2>Login Notification</h2>
+                        <p>You have successfully logged in to your Zeal Inc account.</p>
+                        <p>If this was not you, please change your password immediately or contact support.</p>
+                        <p>Thank you for using Zeal Inc.</p>
+                    </div>
+                `
+            });
+        } catch (emailError) {
+            console.error('Login email notification error:', emailError);
+        }
 
-                    const sessionStartedAt = Date.now();
+        return res.redirect('/');
 
-                    return req.session.save(err => {
-                        console.log(
-                            `[LOGIN PERF] Session save: ${Date.now() - sessionStartedAt}ms`
-                        );
-
-                        console.log(
-                            `[LOGIN PERF] Total successful login: ${Date.now() - loginStartedAt}ms`
-                        );
-
-                        if (err) {
-                            return next(err);
-                        }
-
-                        return res.redirect('/');
-                    });
-                });
-        })
-        .catch(err => next(err));
+    } catch (err) {
+        next(err);
+    }
 };
-
 
 
 exports.postSignup = (req, res, next) => {
