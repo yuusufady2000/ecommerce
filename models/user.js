@@ -210,7 +210,6 @@ userSchema.methods.cartDeleteItem = function(productId) {
     return this.save();
 };
 
-
 userSchema.methods.clearCart = function() {
     this.cart = { items: [] };
     return this.save();

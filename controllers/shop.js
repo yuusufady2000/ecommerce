@@ -204,7 +204,7 @@ exports.cartDelete = (req, res, next) => {
         return res.redirect('/login');
     }
 
-    const productId = req.params.productId;
+    const productId = req.body.productId;
 
     if (!productId || !require('mongoose').Types.ObjectId.isValid(productId)) {
         req.flash('cartError', 'Invalid product.');

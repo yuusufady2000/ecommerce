@@ -8,6 +8,22 @@
 
     <%- include('../includes/nav.ejs') %>
 
+    <% if (successMessage) { %>
+        <div class="cart-modal-overlay" id="successModal">
+            <div class="cart-modal success-modal">
+                <div class="modal-icon success-icon">
+                    <span>✓</span>
+                </div>
+                <span class="modal-eyebrow">CART UPDATED</span>
+                <h2>Successfully removed</h2>
+                <p><%= successMessage %></p>
+               <button type="button" class="modal-primary" onclick="window.location.href='/'">
+    Continue shopping
+</button>
+            </div>
+        </div>
+    <% } %>
+
     <main class="cart-page">
 
         <div class="cart-header">
@@ -58,9 +74,7 @@
                                 <div class="cart-product-details">
 
                                     <div class="cart-product-info">
-                                        <h3>
-                                            <%= item.productId.title %>
-                                        </h3>
+                                        <h3><%= item.productId.title %></h3>
 
                                         <p class="cart-category">
                                             <%= item.productId.category || 'General product' %>
@@ -98,13 +112,12 @@
 
                                         </div>
 
-                                        <form action="/cartDelete" method="POST"
-                                            onsubmit="return confirm('Remove this product from your cart?');">
+                                        <form action="/cart-delete" method="POST" class="remove-cart-form">
 
                                             <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                                             <input type="hidden" name="productId" value="<%= item.productId._id %>">
 
-                                            <button type="submit" class="remove-item">
+                                            <button type="button" class="remove-item" onclick="openRemoveModal(this)">
                                                 Remove
                                             </button>
 
@@ -214,5 +227,92 @@
         <% } %>
 
     </main>
+
+    <div class="cart-modal-overlay" id="removeModal" aria-hidden="true">
+        <div class="cart-modal confirm-modal" role="dialog" aria-modal="true" aria-labelledby="removeModalTitle">
+
+            <div class="modal-icon warning-icon">
+                <span>!</span>
+            </div>
+
+            <span class="modal-eyebrow">REMOVE ITEM</span>
+
+            <h2 id="removeModalTitle">Remove this item?</h2>
+
+            <p>
+                Are you sure you want to remove this product from your shopping cart?
+                This action cannot be undone.
+            </p>
+
+            <div class="modal-actions">
+                <button type="button" class="modal-secondary" onclick="closeCartModal('removeModal')">
+                    Keep item
+                </button>
+
+                <button type="button" class="modal-danger" id="confirmRemoveButton">
+                    Remove item
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        let selectedRemoveForm = null;
+
+        function openRemoveModal(button) {
+            selectedRemoveForm = button.closest('form');
+
+            const modal = document.getElementById('removeModal');
+
+            modal.classList.add('active');
+            modal.setAttribute('aria-hidden', 'false');
+
+            document.body.classList.add('modal-open');
+
+            document.getElementById('confirmRemoveButton').focus();
+        }
+
+        function closeCartModal(modalId) {
+            const modal = document.getElementById(modalId);
+
+            if (!modal) return;
+
+            modal.classList.remove('active');
+            modal.setAttribute('aria-hidden', 'true');
+
+            if (modalId === 'removeModal') {
+                selectedRemoveForm = null;
+            }
+
+            if (!document.querySelector('.cart-modal-overlay.active')) {
+                document.body.classList.remove('modal-open');
+            }
+        }
+
+        document.getElementById('confirmRemoveButton').addEventListener('click', function() {
+            if (selectedRemoveForm) {
+                selectedRemoveForm.submit();
+            }
+        });
+
+        document.querySelectorAll('.cart-modal-overlay').forEach(modal => {
+            modal.addEventListener('click', event => {
+                if (event.target === modal) {
+                    closeCartModal(modal.id);
+                }
+            });
+        });
+
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape') {
+                const activeModal = document.querySelector('.cart-modal-overlay.active');
+
+                if (activeModal && activeModal.id === 'removeModal') {
+                    closeCartModal('removeModal');
+                }
+            }
+        });
+    </script>
 
 <%- include("../includes/end.ejs") %>
