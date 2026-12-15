@@ -97,6 +97,7 @@
     <form
         action="<%= isEditing ? '/edit-product/' + currentProduct._id : '/add-product' %>"
         method="POST"
+        enctype="multipart/form-data"
         id="productForm"
         novalidate
     >
@@ -150,6 +151,17 @@
                 <small class="field-error"></small>
 
             </div>
+                    
+           <div class="form-group">
+
+                <label for="description">Product Images <span>*</span></label>
+                    
+                <input type="file" name="images" id="">
+
+                <small class="field-hint">Give buyers enough images to understand what you are selling.</small>
+                <small class="field-error"></small>
+
+            </div>        
 
             <div class="form-row">
 

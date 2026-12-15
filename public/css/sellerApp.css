@@ -1,17 +1,21 @@
 
-/* ===============================
-   SELLER APPLICATION DETAILS
-================================ */
-
 * {
     box-sizing: border-box;
 }
 
+body {
+    margin: 0;
+    padding: 0;
+    background: #f5f6fa;
+    color: #252525;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
 .seller-details-page {
-    width: min(1100px, 94%);
-    margin: 40px auto;
-    color: #172033;
-    font-family: Arial, sans-serif;
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 35px 20px 60px;
 }
 
 .seller-details-header {
@@ -23,20 +27,25 @@
 }
 
 .seller-details-header h1 {
-    font-size: 30px;
-    margin: 18px 0 8px;
-    color: #111827;
+    margin: 15px 0 8px;
+    color: #222;
+    font-size: 28px;
+    font-weight: 700;
 }
 
 .seller-details-header p {
-    color: #64748b;
     margin: 0;
+    color: #777;
+    font-size: 14px;
+    line-height: 1.6;
 }
 
 .back-link {
-    color: #2563eb;
-    text-decoration: none;
+    display: inline-block;
+    color: #176b45;
     font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
 }
 
 .back-link:hover {
@@ -44,102 +53,132 @@
 }
 
 .application-status {
-    padding: 8px 15px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 14px;
     border-radius: 30px;
-    font-size: 13px;
-    font-weight: 600;
-    text-transform: capitalize;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    white-space: nowrap;
 }
 
 .application-status.pending {
-    background: #fff7ed;
-    color: #c2410c;
+    background: #fff3d5;
+    color: #946200;
 }
 
 .application-status.approved {
-    background: #dcfce7;
-    color: #15803d;
+    background: #e2f6eb;
+    color: #167344;
 }
 
 .application-status.rejected {
-    background: #fee2e2;
-    color: #b91c1c;
+    background: #fde8e8;
+    color: #b42318;
 }
 
-/* Details card */
+.application-status.suspended {
+    background: #fff0df;
+    color: #a34b00;
+}
+
+.application-status.revoked {
+    background: #eee8f8;
+    color: #623b91;
+}
+
+.application-status.none {
+    background: #eee;
+    color: #555;
+}
 
 .seller-details-card {
-    background: #fff;
-    border: 1px solid #e5e7eb;
-    border-radius: 16px;
+    width: 100%;
     padding: 30px;
-    box-shadow: 0 8px 30px rgba(15, 23, 42, 0.05);
+    background: #fff;
+    border: 1px solid #e8e8e8;
+    border-radius: 13px;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04);
 }
 
 .seller-card-heading {
     display: flex;
     align-items: center;
-    gap: 15px;
+    gap: 18px;
     padding-bottom: 25px;
-    border-bottom: 1px solid #e5e7eb;
+    margin-bottom: 28px;
+    border-bottom: 1px solid #eee;
 }
 
 .seller-avatar {
-    width: 55px;
-    height: 55px;
-    border-radius: 50%;
-    background: #2563eb;
-    color: #fff;
+    width: 72px;
+    height: 72px;
+    min-width: 72px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 23px;
+    border-radius: 50%;
+    background: #e5f4ec;
+    color: #176b45;
+    font-size: 28px;
     font-weight: 700;
 }
 
 .seller-card-heading h2 {
-    margin: 0 0 5px;
+    margin: 0 0 7px;
+    color: #222;
     font-size: 22px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
 }
 
 .seller-card-heading p {
     margin: 0;
-    color: #64748b;
+    color: #777;
     font-size: 14px;
 }
 
 .seller-section {
-    padding: 25px 0;
-    border-bottom: 1px solid #e5e7eb;
+    margin-bottom: 30px;
 }
 
 .seller-section h3 {
     margin: 0 0 20px;
-    font-size: 18px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #eee;
+    color: #252525;
+    font-size: 17px;
+    font-weight: 700;
 }
 
 .seller-information-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px;
+    gap: 23px 30px;
 }
 
 .information-item {
     display: flex;
     flex-direction: column;
-    gap: 7px;
     min-width: 0;
+    gap: 8px;
 }
 
 .information-item span {
-    color: #64748b;
-    font-size: 13px;
+    color: #888;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
 }
 
 .information-item strong {
-    color: #1e293b;
+    color: #292929;
     font-size: 14px;
     font-weight: 600;
+    line-height: 1.6;
     overflow-wrap: anywhere;
 }
 
@@ -147,282 +186,321 @@
     grid-column: 1 / -1;
 }
 
-/* Action buttons */
-
 .seller-action-buttons {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 12px;
-    margin-top: 25px;
 }
 
-.approve-button,
-.reject-button {
-    border: none;
-    border-radius: 8px;
-    padding: 12px 22px;
-    font-size: 14px;
-    font-weight: 600;
+.seller-button {
+    min-height: 43px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 11px 19px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
     cursor: pointer;
-    transition: 0.2s ease;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.seller-button:hover {
+    transform: translateY(-1px);
+}
+
+.contact-button {
+    background: #edf4ff;
+    color: #245da8;
+    border-color: #d6e5fb;
+}
+
+.contact-button:hover {
+    background: #e0edff;
+}
+
+.call-button {
+    background: #f0f2f5;
+    color: #444;
+    border-color: #e0e0e0;
+}
+
+.call-button:hover {
+    background: #e4e7eb;
 }
 
 .approve-button {
-    background: #16a34a;
+    background: #176b45;
     color: #fff;
 }
 
 .approve-button:hover {
-    background: #15803d;
+    background: #105638;
 }
 
 .reject-button {
-    background: #dc2626;
-    color: #fff;
+    background: #fff;
+    color: #c62828;
+    border-color: #e7bcbc;
 }
 
 .reject-button:hover {
-    background: #b91c1c;
+    background: #fff2f2;
 }
 
-/* ===============================
-   MODAL OVERLAY
-================================ */
+.suspend-button {
+    background: #fff4e5;
+    color: #a34b00;
+    border-color: #f0d1a8;
+}
+
+.suspend-button:hover {
+    background: #ffebd2;
+}
+
+.reinstate-button {
+    background: #176b45;
+    color: #fff;
+}
+
+.reinstate-button:hover {
+    background: #105638;
+}
+
+.revoke-button {
+    background: #fff;
+    color: #a32323;
+    border-color: #e5caca;
+}
+
+.revoke-button:hover {
+    background: #fff0f0;
+}
+
+.seller-action-note {
+    width: 100%;
+    padding: 14px 16px;
+    margin: 0;
+    border-radius: 7px;
+    background: #f5f5f5;
+    color: #666;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* Modal overlay */
 
 .seller-modal-overlay {
     position: fixed;
     inset: 0;
-    z-index: 9999;
+    z-index: 99999;
     display: none;
     align-items: center;
     justify-content: center;
     padding: 20px;
-    background: rgba(15, 23, 42, 0.78);
-    backdrop-filter: blur(4px);
-    overflow-y: auto;
+    background: rgba(0, 0, 0, 0.6);
 }
 
 .seller-modal-overlay.active {
     display: flex;
 }
 
-/* Modal box */
+/* Modal content */
 
 .seller-modal {
     position: relative;
     width: 100%;
-    max-width: 480px;
+    max-width: 460px;
     max-height: 90vh;
     overflow-y: auto;
+    padding: 30px;
+    border-radius: 13px;
     background: #fff;
-    border-radius: 18px;
-    padding: 32px;
-    box-shadow: 0 25px 70px rgba(0, 0, 0, 0.3);
-    animation: sellerModalAppear 0.2s ease;
+    box-shadow: 0 12px 45px rgba(0, 0, 0, 0.2);
+    animation: sellerModalShow 0.2s ease;
 }
 
-@keyframes sellerModalAppear {
+@keyframes sellerModalShow {
     from {
         opacity: 0;
-        transform: translateY(15px) scale(0.98);
+        transform: translateY(12px);
     }
 
     to {
         opacity: 1;
-        transform: translateY(0) scale(1);
+        transform: translateY(0);
     }
 }
 
-/* Close button */
-
-.seller-modal .modal-close {
+.modal-close {
     position: absolute;
-    top: 15px;
+    top: 13px;
     right: 15px;
-    width: 34px;
-    height: 34px;
+    width: 32px;
+    height: 32px;
+    padding: 0;
     border: none;
     border-radius: 50%;
-    background: #f1f5f9;
-    color: #475569;
-    font-size: 24px;
-    line-height: 1;
+    background: #f2f2f2;
+    color: #555;
+    font-size: 23px;
     cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
 }
 
-.seller-modal .modal-close:hover {
-    background: #e2e8f0;
-    color: #111827;
+.modal-close:hover {
+    background: #e5e5e5;
 }
-
-/* Modal icon */
 
 .modal-icon {
     width: 48px;
     height: 48px;
-    border-radius: 14px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 24px;
-    font-weight: 700;
     margin-bottom: 18px;
+    border-radius: 50%;
+    font-size: 23px;
+    font-weight: 700;
 }
 
 .approve-icon {
-    background: #dcfce7;
-    color: #16a34a;
+    background: #e2f6eb;
+    color: #176b45;
 }
 
 .reject-icon {
-    background: #fee2e2;
-    color: #dc2626;
+    background: #fde8e8;
+    color: #c62828;
 }
 
-/* Modal text */
+.suspend-icon {
+    background: #fff0df;
+    color: #a34b00;
+}
 
 .seller-modal h2 {
     margin: 0 0 12px;
-    color: #111827;
-    font-size: 23px;
-    line-height: 1.3;
+    color: #222;
+    font-size: 21px;
+    font-weight: 700;
 }
 
-.seller-modal p {
-    margin: 0 0 25px;
-    color: #64748b;
+.seller-modal > p {
+    margin: 0 0 22px;
+    color: #666;
     font-size: 14px;
     line-height: 1.7;
 }
 
-.seller-modal p strong {
-    color: #1e293b;
+.seller-modal > p strong {
+    color: #333;
 }
 
-/* Rejection message field */
-
 .reject-message-field {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    margin-bottom: 24px;
+    margin-bottom: 20px;
 }
 
 .reject-message-field label {
-    color: #334155;
-    font-size: 14px;
-    font-weight: 600;
+    display: block;
+    margin-bottom: 9px;
+    color: #444;
+    font-size: 13px;
+    font-weight: 700;
 }
 
 .reject-message-field textarea {
     width: 100%;
-    min-height: 130px;
-    resize: vertical;
-    border: 1px solid #cbd5e1;
-    border-radius: 10px;
-    padding: 13px 14px;
-    font-family: Arial, sans-serif;
-    font-size: 14px;
-    line-height: 1.6;
-    color: #1e293b;
-    background: #fff;
+    min-height: 115px;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 7px;
     outline: none;
-    transition: border-color 0.2s, box-shadow 0.2s;
+    background: #fff;
+    color: #222;
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.5;
+    resize: vertical;
 }
 
 .reject-message-field textarea:focus {
-    border-color: #2563eb;
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
-}
-
-.reject-message-field textarea::placeholder {
-    color: #94a3b8;
+    border-color: #176b45;
+    box-shadow: 0 0 0 3px rgba(23, 107, 69, 0.1);
 }
 
 .reject-message-field small {
-    color: #64748b;
-    font-size: 12px;
+    display: block;
+    margin-top: 7px;
+    color: #888;
+    font-size: 11px;
 }
 
-/* Modal footer buttons */
-
-.seller-modal .modal-actions {
+.modal-actions {
     display: flex;
     justify-content: flex-end;
-    align-items: center;
+    flex-wrap: wrap;
     gap: 10px;
-    margin-top: 20px;
+    margin-top: 22px;
 }
 
-.seller-modal .modal-actions button {
+.modal-cancel,
+.modal-confirm {
+    min-height: 40px;
+    padding: 10px 16px;
     border: none;
-    border-radius: 8px;
-    padding: 12px 18px;
-    font-family: Arial, sans-serif;
-    font-size: 14px;
-    font-weight: 600;
+    border-radius: 7px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
     cursor: pointer;
     transition: background 0.2s ease;
 }
 
-.seller-modal .modal-cancel {
-    background: #f1f5f9;
-    color: #475569;
+.modal-cancel {
+    background: #eee;
+    color: #444;
 }
 
-.seller-modal .modal-cancel:hover {
-    background: #e2e8f0;
+.modal-cancel:hover {
+    background: #ddd;
 }
 
-.seller-modal .modal-confirm {
+.approve-confirm {
+    background: #176b45;
     color: #fff;
 }
 
-.seller-modal .approve-confirm {
-    background: #16a34a;
+.approve-confirm:hover {
+    background: #105638;
 }
 
-.seller-modal .approve-confirm:hover {
-    background: #15803d;
+.reject-confirm {
+    background: #c62828;
+    color: #fff;
 }
 
-.seller-modal .reject-confirm {
-    background: #dc2626;
+.reject-confirm:hover {
+    background: #a91f1f;
 }
 
-.seller-modal .reject-confirm:hover {
-    background: #b91c1c;
+.suspend-confirm {
+    background: #a34b00;
+    color: #fff;
 }
 
-/* Flash message / error alert */
-
-.seller-modal .alert,
-.seller-modal .alert-danger,
-.seller-modal .error-message,
-.seller-modal .flash-message {
-    display: block;
-    width: 100%;
-    margin: 0 0 18px;
-    padding: 12px 14px;
-    border: 1px solid #fecaca;
-    border-radius: 8px;
-    background: #fef2f2;
-    color: #b91c1c;
-    font-size: 13px;
-    line-height: 1.5;
+.suspend-confirm:hover {
+    background: #843c00;
 }
 
-/* ===============================
-   RESPONSIVE
-================================ */
+/* Responsive layout */
 
 @media (max-width: 650px) {
     .seller-details-page {
-        width: 94%;
-        margin: 25px auto;
+        padding: 22px 13px 40px;
     }
 
     .seller-details-header {
@@ -431,16 +509,32 @@
     }
 
     .seller-details-header h1 {
-        font-size: 25px;
+        font-size: 23px;
     }
 
     .seller-details-card {
-        padding: 20px;
+        padding: 21px 16px;
+    }
+
+    .seller-card-heading {
+        align-items: flex-start;
+        gap: 13px;
+    }
+
+    .seller-avatar {
+        width: 58px;
+        height: 58px;
+        min-width: 58px;
+        font-size: 22px;
+    }
+
+    .seller-card-heading h2 {
+        font-size: 19px;
     }
 
     .seller-information-grid {
         grid-template-columns: 1fr;
-        gap: 17px;
+        gap: 19px;
     }
 
     .information-item.full-width {
@@ -452,25 +546,20 @@
         align-items: stretch;
     }
 
-    .seller-action-buttons button {
+    .seller-button {
         width: 100%;
     }
 
     .seller-modal {
-        padding: 25px 20px;
-        border-radius: 14px;
+        padding: 24px 19px;
     }
 
-    .seller-modal h2 {
-        font-size: 20px;
-    }
-
-    .seller-modal .modal-actions {
+    .modal-actions {
         flex-direction: column-reverse;
-        align-items: stretch;
     }
 
-    .seller-modal .modal-actions button {
+    .modal-cancel,
+    .modal-confirm {
         width: 100%;
     }
 }

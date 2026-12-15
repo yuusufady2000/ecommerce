@@ -72,10 +72,10 @@ exports.getMyProduct = (req,res,next) => {
 
 
 exports.getProductDetails = async (req, res, next) => {
-    if (!req.user) {
-        req.flash('error', 'You must be logged in to view product details.');
-        return res.redirect('/login');
-    }
+    // if (!req.user) {
+    //     req.flash('error', 'You must be logged in to view product details.');
+    //     return res.redirect('/login');
+    // }
 
     try {
         const prodId = req.params.productId;

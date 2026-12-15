@@ -372,6 +372,36 @@ exports.postEditRejectSeller = (req,res,next) => {
         .catch(err => next(err));
 }
 
+exports.revokeSellerStatus = (req, res, next) => {
+    
+    const userId = req.params.id;
+
+    if (!userId) {
+        req.flash('errors', 'Invalid user ID.');
+        return res.redirect('/sellerApplication');
+    }
+    User.findById(userId)
+        .then(user => {
+            if (!user) {
+                req.flash('errors', 'User not found.');
+                return res.redirect('/sellerApplication');
+            }
+            if(user.sellerStatus !== 'approved') {
+                req.flash('errors', 'Invalid seller status.');
+                return res.redirect('/sellerApplication');
+            }
+            user.sellerStatus = 'revoked';
+            return user.save();
+        })
+        .then(() => {
+            req.flash('success', 'Seller status revoked successfully.');
+            return res.redirect('/sellerApplication');
+        })
+        .catch(err => next(err));
+};
+
+
+
 exports.postApproveBecomeSeller = (req, res, next) => {
     User.findById(req.params.id)
         .then(user => {
@@ -686,6 +716,15 @@ The Zeal Team`,
         </html>
     `
 })
+  .then(() => {
+            // Send push notification to the seller
+            createSellerNotification(user._id, {
+    type: 'account',
+    title: 'Seller Application Approved!',
+    message: 'Congratulations! Your seller application has been approved. Your seller account is now active, and you can start listing products on Zeal Marketplace.',
+    link: '/add-product'
+});
+        })
                     .then(() => {
                         console.log('Seller approval email sent.');
                     })
@@ -838,6 +877,15 @@ Zeal Inc
                             </div>
                         `
                     })
+                      .then(() => {
+            // Send push notification to the seller
+          createSellerNotification(user._id, {
+    type: 'account',
+    title: 'Seller Application Rejected',
+    message: `Unfortunately, your seller application has been rejected. Reason: ${rejectReason}`,
+    link: '/edit-seller'
+});
+        })
                     .then(() => {
                         console.log('Seller rejection email sent.');
                     })
@@ -1157,6 +1205,7 @@ exports.postAddProduct = (req, res, next) => {
     const title = String(req.body.title || '').trim();
     const price = Number(req.body.price);
     const description = String(req.body.description || '').trim();
+    const image = req.file ? req.file.path : '';
     const phoneNumber = String(req.body.phoneNumber || '').trim();
     const category = String(req.body.category || '').trim();
     const subcategory = String(req.body.subcategory || '').trim();
@@ -1216,15 +1265,45 @@ exports.postAddProduct = (req, res, next) => {
         }
     });
 
-    console.log('ATTRIBUTES:', attributes);
-    console.log('CLEANED ATTRIBUTES:', cleanedAttributes);
-    console.log('ADDITIONAL FEATURES:', additionalFeatures);
-    console.log('NEGOTIABLE:', isNegotiable);
+if(!image) {
+      return res.status(500).render('shop/add-product', {
+                pageTitle: 'Add Product',
+                path: '/add-product',
+                editing: false,
+                hasError: true,
+                product: {
+        title: title,
+        price: price,
+        description: description,
+        image: image,
+        phoneNumber: phoneNumber,
+        category: category,
+        subcategory: subcategory,
+        condition: condition,
+        isNegotiable: isNegotiable,
+        attributes: cleanedAttributes,
+        additionalFeatures: additionalFeatures
+                },
+                errorMessage:'Attached file is not an image.',
+                successMessage: null,
+                validationErrors: [],
+            });
+} 
+
+    const error = validationResult(req);
+
+    if (!error.isEmpty()) {
+        req.flash('error', error.array()[0].msg);
+        return res.redirect('/add-product');
+    }
+
+    const imageUrl = image.path;
 
     const product = new Product({
         title,
         price,
         description,
+        image,
         phoneNumber,
         category,
         subcategory,
@@ -1262,6 +1341,32 @@ exports.postAddProduct = (req, res, next) => {
             });
         })
         .catch(err => {
+            return res.status(500).render('shop/add-product', {
+                pageTitle: 'Add Product',
+                path: '/add-product',
+                editing: false,
+                hasError: true,
+                product: {
+        title: title,
+        price: price,
+        description: description,
+        image: image,
+        phoneNumber: phoneNumber,
+        category: category,
+        subcategory: subcategory,
+        condition: condition,
+        isNegotiable: isNegotiable,
+        attributes: cleanedAttributes,
+        additionalFeatures: additionalFeatures
+                },
+                errorMessage:' An error occurred while saving your product. Please try again.',
+                successMessage: null,
+                validationErrors: [],
+            });
+        // const error = new Error(err);
+        // error.httpStatusCode = 500;
+        // return next(error);
+    
             console.error('Product creation failed:', err);
 
             req.flash(

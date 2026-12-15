@@ -13,7 +13,7 @@ const cookieParser = require("cookie-parser");
 const { csrfSync } = require("csrf-sync");
 const flash = require("connect-flash");
 const User = require('./models/user');
-
+const multer = require('multer');
 const createAdmin = require('./util/create-admin');
 
 const authController = require('./routes/auth');
@@ -21,11 +21,30 @@ const shopRoutes = require('./routes/shop');
 const adminAuth = require('./routes/authAdmin');
 const adminRoutes = require('./routes/admin');
 const notificationRoutes = require('./routes/notification');
+const errorController = require('./controllers/error');
+
+const fileStorage = multer.diskStorage({
+    destination: (req,file,cb) => {
+        cb(null, 'images');
+    },
+    filename: (req,file,cb) => {
+        cb(null, Date.now().toString() + '-' + file.originalname);
+    }
+});
+
+const fileFilter = (req,file,cb) => {
+    if(file.mimetype === 'image/png' || file.mimetype === 'image/jpg' || file.mimetype === 'image/jpeg') {
+        cb(null, true);
+    } else {
+        cb(null, false);
+    }
+}
 
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
 
 app.use(express.urlencoded({ extended: true }));
+app.use(multer({dest: 'images', storage: fileStorage,fileFilter:fileFilter }).single('image'));  
 app.use(express.json());
 app.use(express.static(path.join(__dirname, "public")));
 app.use(cookieParser());
@@ -72,24 +91,25 @@ const {
 
 app.use(csrfSynchronisedProtection);
 
-app.use((req,res,next) => {
-     if (!req.session.isLoggedIn) {
+app.use((req, res, next) => {
+    if (!req.session.isLoggedIn) {
         return next();
     }
+
     const userId = req.session.userId || req.session.user?._id;
 
-    if(!userId) {
+    if (!userId) {
         return req.session.destroy(err => {
             if (err) return next(err);
 
             res.clearCookie('zeal.sid', {
                 httpOnly: true,
-                secure: process.env.NODE_ENV === "production",
+                secure: process.env.NODE_ENV === 'production',
                 sameSite: 'lax',
                 path: '/'
             });
 
-            next();
+            return next();
         });
     }
 
@@ -99,14 +119,30 @@ app.use((req,res,next) => {
                 return req.session.destroy(err => {
                     if (err) return next(err);
 
-                    res.clearCookie("zeal.sid", {
+                    res.clearCookie('zeal.sid', {
                         httpOnly: true,
-                        secure: process.env.NODE_ENV === "production",
-                        sameSite: "lax",
-                        path: "/"
+                        secure: process.env.NODE_ENV === 'production',
+                        sameSite: 'lax',
+                        path: '/'
                     });
 
-                    next();
+                    return next();
+                });
+            }
+
+            if (user.activeSessionId !== req.sessionID) {
+                 req.flash('error', 'Your account was logged in on another device or browser. Please log in again. If this was not you,please contact support.  please change your password immediately.');
+                return req.session.destroy(err => {
+                    if (err) return next(err);
+
+                    res.clearCookie('zeal.sid', {
+                        httpOnly: true,
+                        secure: process.env.NODE_ENV === 'production',
+                        sameSite: 'lax',
+                        path: '/'
+                    });
+
+                    return res.redirect('/login');
                 });
             }
 
@@ -145,6 +181,14 @@ app.use(shopRoutes);
 app.use(adminAuth);
 app.use(adminRoutes);
 app.use(notificationRoutes);
+app.use(errorController.get404);
+app.use('/500', errorController.get500);
+
+app.use((error, req, res, next) => {
+    // res.status(error.httpStatusCode).render
+    // ()
+  res.redirect('/500');   
+})
 
 app.get("/", (req, res) => {
     res.redirect("/");

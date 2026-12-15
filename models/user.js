@@ -2,6 +2,7 @@
 const mongoose = require('mongoose');
 const Schema = mongoose.Schema;
 
+
 const sellerApplicationSchema = new Schema({
     name: {
         type: String,
@@ -40,36 +41,30 @@ const sellerApplicationSchema = new Schema({
     _id: false
 });
 
-// Notification subdocument
 const notificationSchema = new Schema({
     type: {
         type: String,
         enum: ['account', 'product'],
         required: true
     },
-
     title: {
         type: String,
         required: true,
         trim: true
     },
-
     message: {
         type: String,
         required: true,
         trim: true
     },
-
     link: {
         type: String,
         default: ''
     },
-
     isRead: {
         type: Boolean,
         default: false
     },
-
     createdAt: {
         type: Date,
         default: Date.now
@@ -109,6 +104,11 @@ const userSchema = new Schema({
         required: true
     },
 
+    activeSessionId: {
+        type: String,
+        default: null
+    },
+
     cart: {
         items: [{
             productId: {
@@ -131,7 +131,6 @@ const userSchema = new Schema({
         }]
     },
 
-    // User notifications
     notifications: {
         type: [notificationSchema],
         default: []
@@ -142,7 +141,7 @@ const userSchema = new Schema({
 
     sellerStatus: {
         type: String,
-        enum: ['none', 'pending', 'approved', 'rejected'],
+        enum: ['none', 'pending', 'approved', 'rejected', 'suspended', 'revoked'],
         default: 'none'
     },
 
@@ -154,6 +153,12 @@ const userSchema = new Schema({
 }, {
     timestamps: true
 });
+
+userSchema.methods.revokeSellerStatus = function() {
+    this.sellerStatus = 'revoked';
+    this.sellerApplication = null;
+    return this.save();
+}
 
 // Add product to cart
 userSchema.methods.addToCart = function(product) {

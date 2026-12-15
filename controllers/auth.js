@@ -98,28 +98,36 @@ exports.postLogin = async (req, res, next) => {
             });
         }
 
-        req.session.isLoggedIn = true;
-        req.session.user = user;
-
         await new Promise((resolve, reject) => {
-            req.session.save(err => {
-                if (err) {
-                    return reject(err);
-                }
-
+            req.session.regenerate(err => {
+                if (err) return reject(err);
                 resolve();
             });
         });
 
-       try {
-    await sendPushNotification({
-        externalId: user._id.toString(),
-        title: 'Login Notification',
-        message: 'You have logged in to your account. If this was not you, please change your password immediately or contact support.'
-    });
-} catch (err) {
-    console.error('Push notification error:', err);
-}
+        req.session.isLoggedIn = true;
+        req.session.userId = user._id.toString();
+        req.session.user = user;
+
+        await new Promise((resolve, reject) => {
+            req.session.save(err => {
+                if (err) return reject(err);
+                resolve();
+            });
+        });
+
+        user.activeSessionId = req.sessionID;
+        await user.save();
+
+        try {
+            await sendPushNotification({
+                externalId: user._id.toString(),
+                title: 'Login Notification',
+                message: 'You have logged in to your account. If this was not you, please change your password immediately or contact support.'
+            });
+        } catch (err) {
+            console.error('Push notification error:', err);
+        }
 
         try {
             await sendEmail({
@@ -136,18 +144,20 @@ exports.postLogin = async (req, res, next) => {
                 `
             });
         } catch (emailError) {
+            console.error('Login email error:', emailError);
         }
 
-     try {
-    await notificationController.createNotification(user._id.toString(), {
-        type: 'account',
-        title: 'Login Notification',
-        message: `You logged in to your account on ${new Date().toLocaleString('en-NG')}. If this was not you, please change your password immediately or contact support.`,
-        link: '/notification'
-    });
-} catch (notificationError) {
-    console.error('Login notification error:', notificationError);
-}
+        try {
+            await notificationController.createNotification(user._id.toString(), {
+                type: 'account',
+                title: 'Login Notification',
+                message: `You logged in to your account on ${new Date().toLocaleString('en-NG')}. If this was not you, please change your password immediately or contact support.`,
+                link: '/notification'
+            });
+        } catch (notificationError) {
+            console.error('Login notification error:', notificationError);
+        }
+
         return res.redirect('/');
 
     } catch (err) {
@@ -227,6 +237,8 @@ exports.postSendOtp = (req, res, next) => {
 
     const email = req.session.pendingSignup.email;
     const now = new Date();
+    const hashEmail = crypto.createHash('sha256').update(email).digest('hex');
+    const visiblePart = email.substring(0, 3) + '****' + email.substring(email.indexOf('@'));
 
     EmailOtp.findOne({ email })
         .then(otpRecord => {
@@ -364,7 +376,7 @@ exports.postSendOtp = (req, res, next) => {
                     return otpRecord.save();
                 })
                 .then(() => {
-                    req.flash('success', `A verification code has been sent to ${email}.`);
+                    req.flash('success', `A verification code has been sent to ${visiblePart}.`);
                     res.redirect('/complete');
                 });
         })
