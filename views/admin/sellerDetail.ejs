@@ -5,6 +5,13 @@
 
 <body>
 
+<%
+    const application = user.sellerApplication || {};
+    const contactEmail = application.email || user.email;
+    const contactPhone = application.phoneNumber || user.phoneNumber;
+    const shopName = application.shopName || 'this seller';
+%>
+
 <main class="seller-details-page">
 
     <div class="seller-details-header">
@@ -26,14 +33,14 @@
 
         <div class="seller-card-heading">
             <div class="seller-avatar">
-                <%= user.sellerApplication.name
-                    ? user.sellerApplication.name.charAt(0).toUpperCase()
+                <%= application.name
+                    ? application.name.charAt(0).toUpperCase()
                     : 'S' %>
             </div>
 
             <div>
-                <h2><%= user.sellerApplication.name || 'Name not provided' %></h2>
-                <p><%= user.sellerApplication.shopName || 'Seller application' %></p>
+                <h2><%= application.name || 'Name not provided' %></h2>
+                <p><%= application.shopName || 'Seller application' %></p>
             </div>
         </div>
 
@@ -44,17 +51,17 @@
 
                 <div class="information-item">
                     <span>Full Name</span>
-                    <strong><%= user.sellerApplication.name || 'Not provided' %></strong>
+                    <strong><%= application.name || 'Not provided' %></strong>
                 </div>
 
                 <div class="information-item">
                     <span>Email Address</span>
-                    <strong><%= user.sellerApplication.email || 'Not provided' %></strong>
+                    <strong><%= application.email || 'Not provided' %></strong>
                 </div>
 
                 <div class="information-item">
                     <span>Phone Number</span>
-                    <strong><%= user.sellerApplication.phoneNumber || 'Not provided' %></strong>
+                    <strong><%= application.phoneNumber || 'Not provided' %></strong>
                 </div>
 
                 <div class="information-item">
@@ -72,27 +79,27 @@
 
                 <div class="information-item">
                     <span>Shop Name</span>
-                    <strong><%= user.sellerApplication.shopName || 'Not provided' %></strong>
+                    <strong><%= application.shopName || 'Not provided' %></strong>
                 </div>
 
                 <div class="information-item">
                     <span>Business Category</span>
-                    <strong><%= user.sellerApplication.category || 'Not provided' %></strong>
+                    <strong><%= application.category || 'Not provided' %></strong>
                 </div>
 
                 <div class="information-item full-width">
                     <span>Business Address</span>
-                    <strong><%= user.sellerApplication.address || 'Not provided' %></strong>
+                    <strong><%= application.address || 'Not provided' %></strong>
                 </div>
 
                 <div class="information-item">
                     <span>City</span>
-                    <strong><%= user.sellerApplication.city || 'Not provided' %></strong>
+                    <strong><%= application.city || 'Not provided' %></strong>
                 </div>
 
                 <div class="information-item">
                     <span>Country</span>
-                    <strong><%= user.sellerApplication.country || 'Not provided' %></strong>
+                    <strong><%= application.country || 'Not provided' %></strong>
                 </div>
 
             </div>
@@ -129,9 +136,6 @@
             <h3>Seller Actions</h3>
 
             <div class="seller-action-buttons">
-
-                <% const contactEmail = user.sellerApplication.email || user.email; %>
-                <% const contactPhone = user.sellerApplication.phoneNumber || user.phoneNumber; %>
 
                 <% if (contactEmail) { %>
                     <a class="seller-button contact-button"
@@ -215,116 +219,148 @@
 </main>
 
 
-<div class="seller-modal-overlay" id="approveModal">
-    <div class="seller-modal">
-        <button type="button" class="modal-close" data-close-modal>&times;</button>
-        <div class="modal-icon approve-icon">&#10003;</div>
-        <h2>Approve Seller?</h2>
-        <p>Approve <strong><%= user.sellerApplication.shopName || 'this seller' %></strong>? They will be allowed to sell products on your platform.</p>
-
-        <form action="/sellerApplication/<%= user._id %>/approve" method="POST">
-            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-            <div class="modal-actions">
-                <button type="button" class="modal-cancel" data-close-modal>Cancel</button>
-                <button type="submit" class="modal-confirm approve-confirm">Yes, Approve</button>
-            </div>
-        </form>
-    </div>
-</div>
-
-
-<div class="seller-modal-overlay" id="rejectModal">
-    <div class="seller-modal">
-        <button type="button" class="modal-close" data-close-modal>&times;</button>
-        <div class="modal-icon reject-icon">&#10005;</div>
-        <h2>Reject Seller Application?</h2>
-        <p>Provide a reason for rejecting <strong><%= user.sellerApplication.shopName || 'this seller' %></strong>.</p>
-
-        <form action="/sellerApplication/<%= user._id %>/reject" method="POST">
-            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-
-            <div class="reject-message-field">
-                <label for="rejectReason">Rejection Message</label>
-                <textarea id="rejectReason"
-                          name="rejectReason"
-                          rows="5"
-                          minlength="5"
-                          maxlength="500"
-                          placeholder="Explain why this application is being rejected..."
-                          required></textarea>
-                <small>Maximum 500 characters.</small>
-            </div>
-
-            <div class="modal-actions">
-                <button type="button" class="modal-cancel" data-close-modal>Cancel</button>
-                <button type="submit" class="modal-confirm reject-confirm">Reject Application</button>
-            </div>
-        </form>
-    </div>
-</div>
-
-
+<!-- Suspend Seller Modal -->
 <div class="seller-modal-overlay" id="suspendModal">
     <div class="seller-modal">
-        <button type="button" class="modal-close" data-close-modal>&times;</button>
-        <div class="modal-icon suspend-icon">!</div>
-        <h2>Suspend This Seller?</h2>
+
+        <button type="button"
+                class="modal-close"
+                data-close-modal>
+            &times;
+        </button>
+
+        <div class="modal-icon reject-icon">&#9888;</div>
+
+        <h2>Suspend Seller?</h2>
+
         <p>
             Are you sure you want to suspend
-            <strong><%= user.sellerApplication.shopName || 'this seller' %></strong>?
-            They will lose permission to create or edit products until reinstated.
+            <strong><%= shopName %></strong>?
+
+            This seller will temporarily lose permission to add and edit
+            products. Their seller application and account information
+            will remain saved.
         </p>
 
-        <form action="/sellerApplication/<%= user._id %>/suspend" method="POST">
-            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <form action="/sellerApplication/<%= user._id %>/suspend"
+              method="POST">
+
+            <input type="hidden"
+                   name="_csrf"
+                   value="<%= csrfToken %>">
+
             <div class="modal-actions">
-                <button type="button" class="modal-cancel" data-close-modal>Cancel</button>
-                <button type="submit" class="modal-confirm suspend-confirm">Suspend Seller</button>
+
+                <button type="button"
+                        class="modal-cancel"
+                        data-close-modal>
+                    Cancel
+                </button>
+
+                <button type="submit"
+                        class="modal-confirm reject-confirm">
+                    Suspend Seller
+                </button>
+
             </div>
         </form>
+
     </div>
 </div>
 
 
+<!-- Reinstate Seller Modal -->
 <div class="seller-modal-overlay" id="reinstateModal">
     <div class="seller-modal">
-        <button type="button" class="modal-close" data-close-modal>&times;</button>
+
+        <button type="button"
+                class="modal-close"
+                data-close-modal>
+            &times;
+        </button>
+
         <div class="modal-icon approve-icon">&#10003;</div>
+
         <h2>Reinstate Seller?</h2>
+
         <p>
-            Reinstate <strong><%= user.sellerApplication.shopName || 'this seller' %></strong>?
+            Reinstate <strong><%= shopName %></strong>?
+
             Their selling privileges will be restored.
         </p>
 
-        <form action="/sellerApplication/<%= user._id %>/reinstate" method="POST">
-            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <form action="/sellerApplication/<%= user._id %>/reinstate"
+              method="POST">
+
+            <input type="hidden"
+                   name="_csrf"
+                   value="<%= csrfToken %>">
+
             <div class="modal-actions">
-                <button type="button" class="modal-cancel" data-close-modal>Cancel</button>
-                <button type="submit" class="modal-confirm approve-confirm">Reinstate Seller</button>
+
+                <button type="button"
+                        class="modal-cancel"
+                        data-close-modal>
+                    Cancel
+                </button>
+
+                <button type="submit"
+                        class="modal-confirm approve-confirm">
+                    Reinstate Seller
+                </button>
+
             </div>
         </form>
+
     </div>
 </div>
 
 
+<!-- Revoke Seller Modal -->
 <div class="seller-modal-overlay" id="revokeModal">
     <div class="seller-modal">
-        <button type="button" class="modal-close" data-close-modal>&times;</button>
+
+        <button type="button"
+                class="modal-close"
+                data-close-modal>
+            &times;
+        </button>
+
         <div class="modal-icon reject-icon">&#10005;</div>
+
         <h2>Revoke Seller Privileges?</h2>
+
         <p>
             Are you sure you want to revoke selling privileges for
-            <strong><%= user.sellerApplication.shopName || 'this seller' %></strong>?
-            This action removes their permission to sell. Their account and existing products will not be deleted.
+            <strong><%= shopName %></strong>?
+
+            This action removes their permission to sell.
+            Their account will not be deleted.
         </p>
 
-        <form action="/sellerApplication/<%= user._id %>/revoke" method="POST">
-            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <form action="/sellerApplication/<%= user._id %>/revoke"
+              method="POST">
+
+            <input type="hidden"
+                   name="_csrf"
+                   value="<%= csrfToken %>">
+
             <div class="modal-actions">
-                <button type="button" class="modal-cancel" data-close-modal>Cancel</button>
-                <button type="submit" class="modal-confirm reject-confirm">Revoke Seller</button>
+
+                <button type="button"
+                        class="modal-cancel"
+                        data-close-modal>
+                    Cancel
+                </button>
+
+                <button type="submit"
+                        class="modal-confirm reject-confirm">
+                    Revoke Seller
+                </button>
+
             </div>
         </form>
+
     </div>
 </div>
 
@@ -343,7 +379,11 @@
 
     document.querySelectorAll('[data-close-modal]').forEach(button => {
         button.addEventListener('click', () => {
-            button.closest('.seller-modal-overlay').classList.remove('active');
+            const modal = button.closest('.seller-modal-overlay');
+
+            if (modal) {
+                modal.classList.remove('active');
+            }
         });
     });
 

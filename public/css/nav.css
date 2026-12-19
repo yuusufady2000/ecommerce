@@ -1,44 +1,73 @@
 
-/* ========================================
-   GLOBAL RESET
-======================================== */
+:root {
+    --navbar-primary: #174d3b;
+    --navbar-primary-dark: #103b2e;
+    --navbar-text: #252d29;
+    --navbar-muted: #68736d;
+    --navbar-border: #e8ece9;
+    --navbar-white: #ffffff;
+    --navbar-background: #f7f9f7;
+    --navbar-danger: #df4148;
+}
 
-* {
-    margin: 0;
-    padding: 0;
+.navbar-wrapper,
+.navbar-wrapper * {
     box-sizing: border-box;
 }
 
-/* ========================================
-   NAVBAR WRAPPER
-======================================== */
-
 .navbar-wrapper {
     width: 100%;
-    position: relative;
+    position: sticky;
+    top: 0;
     z-index: 1000;
+    background: var(--navbar-white);
+    border-bottom: 1px solid var(--navbar-border);
 }
-
-/* ========================================
-   MAIN HEADER
-======================================== */
 
 .main-header {
     width: 100%;
-    min-height: 76px;
-    padding: 0 6%;
-    background: #111827;
+    max-width: 1450px;
+    min-height: 74px;
+    margin: 0 auto;
+    padding: 0 35px;
     display: flex;
     align-items: center;
-    justify-content: flex-end;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.12);
+    justify-content: space-between;
     position: relative;
-    z-index: 1000;
+    font-family: Arial, Helvetica, sans-serif;
 }
 
-/* ========================================
-   MAIN NAVIGATION
-======================================== */
+.brand-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+    text-decoration: none;
+}
+
+.brand-icon {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--navbar-primary);
+    color: var(--navbar-white);
+    border-radius: 11px;
+    font-size: 22px;
+    font-weight: 800;
+}
+
+.brand-name {
+    color: var(--navbar-text);
+    font-size: 23px;
+    font-weight: 800;
+    letter-spacing: -0.8px;
+}
+
+.brand-name span {
+    color: var(--navbar-primary);
+}
 
 .main-nav {
     display: flex;
@@ -49,141 +78,154 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    list-style: none;
-    margin: 0;
     padding: 0;
+    margin: 0;
+    list-style: none;
 }
 
 .nav-list > li {
     position: relative;
+    padding: 0;
+    margin: 0;
+    list-style: none;
 }
 
-/* Navigation links */
-
-.nav-list > li > a,
+.nav-list a,
 .nav-list summary {
-    min-height: 44px;
-    padding: 12px 17px;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--navbar-text);
+    text-decoration: none;
+}
+
+.nav-list summary {
+    min-height: 42px;
+    padding: 0 14px;
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
-    color: #d1d5db;
-    text-decoration: none;
-    font-size: 14px;
-    font-weight: 600;
-    border-radius: 8px;
     cursor: pointer;
     list-style: none;
-    white-space: nowrap;
-    transition: background 0.25s ease, color 0.25s ease;
+    border-radius: 8px;
+    transition: background 0.2s ease, color 0.2s ease;
 }
 
 .nav-list summary::-webkit-details-marker {
     display: none;
 }
 
-.nav-list > li > a:hover,
-.nav-list summary:hover {
-    background: #374151;
-    color: #ffffff;
+.nav-list summary:hover,
+.nav-list details[open] > summary {
+    color: var(--navbar-primary);
+    background: var(--navbar-background);
 }
-
-/* ========================================
-   DROPDOWN ARROW
-======================================== */
 
 .dropdown-arrow {
-    display: inline-block;
-    font-size: 17px;
-    transition: transform 0.25s ease;
+    font-size: 16px;
+    transition: transform 0.2s ease;
 }
 
-.nav-dropdown details[open] .dropdown-arrow {
+.nav-list details[open] .dropdown-arrow {
     transform: rotate(180deg);
 }
 
-/* ========================================
-   DROPDOWN MENU
-======================================== */
-
-.nav-dropdown details {
-    position: relative;
-}
-
-.dropdown-menu {
+.nav-list .dropdown-menu {
     position: absolute;
-    top: calc(100% + 10px);
+    top: calc(100% + 8px);
     left: 0;
-    min-width: 220px;
-    padding: 8px;
+    width: 215px;
+    min-width: 215px;
+    padding: 7px;
     margin: 0;
-    list-style: none;
-    background: #ffffff;
-    border: 1px solid #e5e7eb;
-    border-radius: 10px;
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.16);
-    display: none;
-    z-index: 1001;
-    animation: dropdownShow 0.2s ease;
-}
-
-.nav-dropdown details[open] .dropdown-menu {
     display: block;
+    list-style: none;
+    background: var(--navbar-white);
+    border: 1px solid var(--navbar-border);
+    border-radius: 12px;
+    box-shadow: 0 12px 32px rgba(20, 40, 30, 0.12);
+    animation: dropdownShow 0.18s ease;
+    z-index: 1001;
 }
 
-@keyframes dropdownShow {
-    from {
-        opacity: 0;
-        transform: translateY(-6px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
+.nav-list .account-dropdown .dropdown-menu {
+    width: 230px;
+    min-width: 230px;
+    left: auto;
+    right: 0;
 }
-
-/* Dropdown items */
 
 .dropdown-menu li {
+    display: block;
     width: 100%;
+    padding: 0;
+    margin: 0;
     list-style: none;
 }
 
-.dropdown-menu li a {
+.nav-list .dropdown-menu li a {
+    width: 100%;
+    min-height: 40px;
+    padding: 9px 11px;
     display: flex;
     align-items: center;
-    width: 100%;
-    padding: 12px 13px;
-    color: #374151;
-    text-decoration: none;
-    font-size: 14px;
-    font-weight: 500;
+    gap: 9px;
     border-radius: 7px;
+    color: var(--navbar-text);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.4;
+    text-decoration: none;
     transition: background 0.2s ease, color 0.2s ease;
 }
 
-.dropdown-menu li a:hover {
-    background: #f1f5f9;
-    color: #2563eb;
+.nav-list .dropdown-menu li a:hover {
+    color: var(--navbar-primary);
+    background: var(--navbar-background);
 }
 
-/* Dropdown divider */
+.menu-icon {
+    width: 19px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+}
+
+.notification-link {
+    justify-content: space-between !important;
+}
+
+.notification-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.notification-count {
+    min-width: 21px;
+    height: 21px;
+    padding: 0 6px;
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--navbar-danger);
+    color: var(--navbar-white);
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+}
 
 .dropdown-divider {
-    height: 1px;
-    background: #e5e7eb;
-    margin: 7px 0;
-    padding: 0;
-}
-
-/* ========================================
-   LOGOUT BUTTON
-======================================== */
-
-.dropdown-logout {
     width: 100%;
+    height: 1px;
+    padding: 0;
+    margin: 6px 0;
+    background: var(--navbar-border);
 }
 
 .dropdown-logout form {
@@ -193,79 +235,79 @@
 
 .dropdown-logout button {
     width: 100%;
-    padding: 12px 13px;
-    background: transparent;
-    color: #dc2626;
+    min-height: 40px;
+    padding: 9px 11px;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 9px;
     border: none;
     border-radius: 7px;
+    background: transparent;
+    color: #c43e3e;
     text-align: left;
-    font-size: 14px;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 13px;
     font-weight: 600;
     cursor: pointer;
     transition: background 0.2s ease;
 }
 
 .dropdown-logout button:hover {
-    background: #fef2f2;
+    background: #fff1f1;
 }
 
-/* ========================================
-   SIGN IN AND SIGN UP
-======================================== */
-
-.nav-list > li.nav-auth {
-    margin-left: 5px;
+.nav-auth a {
+    min-height: 42px;
+    padding: 0 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    transition: background 0.2s ease, color 0.2s ease;
 }
 
-.nav-list > li.nav-auth a {
-    border: 1px solid #4b5563;
+.nav-auth a:hover {
+    color: var(--navbar-primary);
+    background: var(--navbar-background);
 }
 
-.nav-list > li.signup-link a {
-    background: #2563eb;
-    border-color: #2563eb;
-    color: #ffffff;
+.nav-auth.signup-link a {
+    padding: 0 20px;
+    background: var(--navbar-primary);
+    color: var(--navbar-white);
 }
 
-.nav-list > li.signup-link a:hover {
-    background: #1d4ed8;
-    border-color: #1d4ed8;
+.nav-auth.signup-link a:hover {
+    background: var(--navbar-primary-dark);
 }
-
-/* ========================================
-   MOBILE MENU BUTTON
-======================================== */
 
 .menu-toggle {
+    width: 42px;
+    height: 42px;
+    padding: 10px;
     display: none;
-    width: 43px;
-    height: 40px;
-    padding: 9px;
-    background: #2563eb;
-    border: none;
-    border-radius: 7px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    border: 1px solid var(--navbar-border);
+    border-radius: 9px;
+    background: var(--navbar-white);
     cursor: pointer;
-    transition: background 0.25s ease;
-}
-
-.menu-toggle:hover {
-    background: #1d4ed8;
 }
 
 .menu-toggle span {
-    display: block;
-    width: 100%;
+    width: 19px;
     height: 2px;
-    margin: 4px 0;
-    background: #ffffff;
+    display: block;
+    background: var(--navbar-text);
     border-radius: 5px;
-    transition: transform 0.25s ease, opacity 0.25s ease;
+    transition: transform 0.2s ease, opacity 0.2s ease;
 }
 
-/* Hamburger animation */
-
 .menu-toggle.active span:nth-child(1) {
-    transform: translateY(6px) rotate(45deg);
+    transform: translateY(7px) rotate(45deg);
 }
 
 .menu-toggle.active span:nth-child(2) {
@@ -273,38 +315,43 @@
 }
 
 .menu-toggle.active span:nth-child(3) {
-    transform: translateY(-6px) rotate(-45deg);
+    transform: translateY(-7px) rotate(-45deg);
 }
 
-/* ========================================
-   TABLET AND MOBILE RESPONSIVENESS
-======================================== */
+@keyframes dropdownShow {
+    from {
+        opacity: 0;
+        transform: translateY(-5px);
+    }
 
-@media (max-width: 900px) {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
 
+@media (max-width: 760px) {
     .main-header {
         min-height: 68px;
-        padding: 12px 5%;
-        justify-content: flex-end;
-        flex-wrap: wrap;
+        padding: 0 20px;
     }
-
-    /* Show hamburger */
 
     .menu-toggle {
-        display: block;
+        display: flex;
     }
-
-    /* Hide navigation by default */
 
     .main-nav {
-        display: none;
+        position: absolute;
+        top: calc(100% + 1px);
+        left: 0;
+        right: 0;
         width: 100%;
-        flex: 0 0 100%;
-        margin-top: 14px;
+        display: none;
+        padding: 12px 20px 20px;
+        background: var(--navbar-white);
+        border-bottom: 1px solid var(--navbar-border);
+        box-shadow: 0 12px 20px rgba(20, 40, 30, 0.07);
     }
-
-    /* Open navigation */
 
     .main-nav.active {
         display: block;
@@ -312,156 +359,69 @@
 
     .nav-list {
         width: 100%;
-        flex-direction: column;
         align-items: stretch;
+        flex-direction: column;
         gap: 5px;
-        padding: 10px;
-        background: #1f2937;
-        border: 1px solid #374151;
-        border-radius: 10px;
     }
 
     .nav-list > li {
         width: 100%;
     }
 
-    .nav-list > li > a,
     .nav-list summary {
         width: 100%;
-        min-height: 46px;
+        min-height: 45px;
         justify-content: space-between;
-        padding: 13px 15px;
+        padding: 0 12px;
     }
 
-    /* Mobile dropdown */
-
-    .nav-dropdown details {
-        width: 100%;
-    }
-
-    .dropdown-menu {
+    .nav-list .dropdown-menu,
+    .nav-list .account-dropdown .dropdown-menu {
         position: static;
         width: 100%;
         min-width: 0;
-        margin-top: 5px;
-        padding: 6px;
-        background: #111827;
-        border: 1px solid #374151;
+        margin-top: 4px;
+        padding: 5px 8px;
+        border: none;
         border-radius: 8px;
         box-shadow: none;
+        background: var(--navbar-background);
         animation: none;
     }
 
-    .dropdown-menu li a {
-        color: #d1d5db;
-        padding: 13px 15px;
+    .nav-list .dropdown-menu li a {
+        min-height: 40px;
     }
 
-    .dropdown-menu li a:hover {
-        background: #374151;
-        color: #ffffff;
-    }
-
-    /* Mobile divider */
-
-    .dropdown-divider {
-        background: #374151;
-    }
-
-    /* Mobile logout */
-
-    .dropdown-logout button {
-        color: #f87171;
-    }
-
-    .dropdown-logout button:hover {
-        background: #374151;
-    }
-
-    /* Authentication links */
-
-    .nav-list > li.nav-auth {
-        margin: 0;
-    }
-
-    .nav-list > li.nav-auth a {
+    .nav-auth a {
+        width: 100%;
         justify-content: flex-start;
+        padding: 0 12px;
+    }
+
+    .nav-auth.signup-link a {
+        justify-content: center;
+        margin-top: 5px;
     }
 }
 
-/* ========================================
-   SMALL PHONES
-======================================== */
-
-@media (max-width: 480px) {
-
+@media (max-width: 420px) {
     .main-header {
-        padding: 11px 4%;
+        padding: 0 15px;
     }
 
-    .menu-toggle {
-        width: 41px;
-        height: 39px;
+    .brand-name {
+        font-size: 21px;
     }
 
-    .nav-list {
-        padding: 8px;
+    .brand-icon {
+        width: 36px;
+        height: 36px;
+        font-size: 20px;
     }
 
-    .nav-list > li > a,
-    .nav-list summary {
-        font-size: 14px;
-        padding: 12px 13px;
-    }
-
-    .dropdown-menu li a {
-        font-size: 13px;
-        padding: 12px 13px;
-    }
-
-    .dropdown-logout button {
-        font-size: 13px;
-    }
-}
-
-/* ========================================
-   VERY SMALL PHONES
-======================================== */
-
-@media (max-width: 350px) {
-
-    .main-header {
-        padding: 10px 3%;
-    }
-
-    .menu-toggle {
-        width: 39px;
-        height: 37px;
-    }
-
-    .nav-list > li > a,
-    .nav-list summary {
-        font-size: 13px;
-    }
-}
-
-/* ========================================
-   ACCESSIBILITY
-======================================== */
-
-.nav-list a:focus-visible,
-.nav-list summary:focus-visible,
-.dropdown-logout button:focus-visible,
-.menu-toggle:focus-visible {
-    outline: 2px solid #60a5fa;
-    outline-offset: 3px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-        animation-duration: 0.01ms !important;
-        transition-duration: 0.01ms !important;
+    .main-nav {
+        padding-left: 15px;
+        padding-right: 15px;
     }
 }

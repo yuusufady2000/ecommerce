@@ -59,6 +59,12 @@ router.post(
 );
 
 router.post(
+    '/sellerApplication/:id/suspend',
+    Auth.isAdmin,
+    adminController.suspendSeller
+);
+
+router.post(
     '/become-seller',
     isAuth,
     checkBecomeSeller,

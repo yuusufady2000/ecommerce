@@ -154,6 +154,18 @@ const userSchema = new Schema({
     timestamps: true
 });
 
+userSchema.methods.suspendSellerStatus = function() {
+    if (this.sellerStatus !== 'approved') {
+        return Promise.reject(
+            new Error('Only approved sellers can be suspended.')
+        );
+    }
+
+    this.sellerStatus = 'suspended';
+
+    return this.save();
+};
+
 userSchema.methods.revokeSellerStatus = function() {
     this.sellerStatus = 'revoked';
     this.sellerApplication = null;

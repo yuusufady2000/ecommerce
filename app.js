@@ -1,20 +1,22 @@
+
 require('dotenv').config();
+
 console.log('OneSignal App ID loaded:', !!process.env.ONESIGNAL_APP_ID);
 console.log('OneSignal API Key loaded:', !!process.env.ONESIGNAL_REST_API_KEY);
+
 const express = require('express');
 const app = express();
 const mongoose = require('mongoose');
 const PORT = process.env.PORT || 4000;
 const MONGODB_URL = process.env.MONGODB_URL;
 const path = require('path');
-const session = require("express-session");
-const { MongoStore } = require("connect-mongo");
-const cookieParser = require("cookie-parser");
-const { csrfSync } = require("csrf-sync");
-const flash = require("connect-flash");
+const session = require('express-session');
+const { MongoStore } = require('connect-mongo');
+const cookieParser = require('cookie-parser');
+const { csrfSync } = require('csrf-sync');
+const flash = require('connect-flash');
 const User = require('./models/user');
 const multer = require('multer');
-const createAdmin = require('./util/create-admin');
 
 const authController = require('./routes/auth');
 const shopRoutes = require('./routes/shop');
@@ -24,40 +26,59 @@ const notificationRoutes = require('./routes/notification');
 const errorController = require('./controllers/error');
 
 const fileStorage = multer.diskStorage({
-    destination: (req,file,cb) => {
+    destination: (req, file, cb) => {
         cb(null, 'images');
     },
-    filename: (req,file,cb) => {
+    filename: (req, file, cb) => {
         cb(null, Date.now().toString() + '-' + file.originalname);
     }
 });
 
-const fileFilter = (req,file,cb) => {
-    if(file.mimetype === 'image/png' || file.mimetype === 'image/jpg' || file.mimetype === 'image/jpeg') {
+const fileFilter = (req, file, cb) => {
+    if (
+        file.mimetype === 'image/png' ||
+        file.mimetype === 'image/jpg' ||
+        file.mimetype === 'image/jpeg'
+    ) {
         cb(null, true);
     } else {
         cb(null, false);
     }
-}
+};
 
-app.set("view engine", "ejs");
-app.set("views", path.join(__dirname, "views"));
+app.set('view engine', 'ejs');
+app.set('views', path.join(__dirname, 'views'));
 
-app.use(express.urlencoded({ extended: true }));
-app.use(multer({dest: 'images', storage: fileStorage,fileFilter:fileFilter }).single('image'));  
+app.use(express.urlencoded({ extended: false }));
+
+app.use((req, res, next) => {
+    console.log('========== INCOMING REQUEST ==========');
+    console.log('METHOD:', req.method);
+    console.log('URL:', req.originalUrl);
+    next();
+});
+
+app.use(
+    multer({
+        dest: 'images',
+        storage: fileStorage,
+        fileFilter: fileFilter
+    }).single('image')
+);
+
 app.use(express.json());
-app.use(express.static(path.join(__dirname, "public")));
+app.use(express.static(path.join(__dirname, 'public')));
 app.use(cookieParser());
 
 const store = MongoStore.create({
     mongoUrl: MONGODB_URL,
-    collectionName: "sessions",
+    collectionName: 'sessions',
     ttl: 5 * 60 * 60,
-    autoRemove: "native"
+    autoRemove: 'native'
 });
 
 app.use(session({
-    name: "zeal.sid",
+    name: 'zeal.sid',
     secret: process.env.SESSION_SECRET,
     resave: false,
     saveUninitialized: false,
@@ -67,9 +88,9 @@ app.use(session({
     cookie: {
         maxAge: 5 * 60 * 60 * 1000,
         httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "lax",
-        path: "/"
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'lax',
+        path: '/'
     }
 }));
 
@@ -80,8 +101,18 @@ const {
     csrfSynchronisedProtection
 } = csrfSync({
     getTokenFromRequest: req => {
-        if (req.is('application/x-www-form-urlencoded')) {
-            return req.body._csrf;
+        console.log('========== CSRF DEBUG ==========');
+        console.log('REQUEST METHOD:', req.method);
+        console.log('CONTENT TYPE:', req.headers['content-type']);
+        console.log('BODY CSRF TOKEN EXISTS:', !!req.body?._csrf);
+        console.log('BODY FIELDS:', Object.keys(req.body || {}));
+        console.log('HEADER CSRF TOKEN EXISTS:', !!req.headers['x-csrf-token']);
+
+        if (
+            req.is('application/x-www-form-urlencoded') ||
+            req.is('multipart/form-data')
+        ) {
+            return req.body?._csrf;
         }
 
         return req.headers['x-csrf-token'];
@@ -131,7 +162,11 @@ app.use((req, res, next) => {
             }
 
             if (user.activeSessionId !== req.sessionID) {
-                 req.flash('error', 'Your account was logged in on another device or browser. Please log in again. If this was not you,please contact support.  please change your password immediately.');
+                req.flash(
+                    'error',
+                    'Your account was logged in on another device or browser. Please log in again. If this was not you, please contact support and change your password immediately.'
+                );
+
                 return req.session.destroy(err => {
                     if (err) return next(err);
 
@@ -171,38 +206,55 @@ app.use((req, res, next) => {
         ? req.user._id.toString()
         : null;
 
+    const notifications = req.user && Array.isArray(req.user.notifications)
+        ? req.user.notifications
+        : [];
+
+    res.locals.notifications = notifications;
+
+    res.locals.notificationLength = notifications.filter(
+        notification => notification && !notification.isRead
+    ).length;
+
     next();
 });
-
-
 
 app.use(authController);
 app.use(shopRoutes);
 app.use(adminAuth);
 app.use(adminRoutes);
 app.use(notificationRoutes);
-app.use(errorController.get404);
+
 app.use('/500', errorController.get500);
 
-app.use((error, req, res, next) => {
-    // res.status(error.httpStatusCode).render
-    // ()
-  res.redirect('/500');   
-})
+app.use(errorController.get404);
 
-app.get("/", (req, res) => {
-    res.redirect("/");
+app.use((error, req, res, next) => {
+    console.error('========== EXPRESS ERROR ==========');
+    console.error('MESSAGE:', error.message);
+    console.error('NAME:', error.name);
+    console.error('STACK:', error.stack);
+
+    if (res.headersSent) {
+        return next(error);
+    }
+
+    if (req.path === '/500') {
+        return res.status(500).send('An internal server error occurred.');
+    }
+
+    return res.redirect('/500');
 });
 
 mongoose.connect(MONGODB_URL)
     .then(() => {
-        console.log("MongoDB connected");
+        console.log('MongoDB connected');
 
-        app.listen(PORT, "0.0.0.0", () => {
+        app.listen(PORT, '0.0.0.0', () => {
             console.log(`Server running on port ${PORT}`);
         });
     })
     .catch(err => {
-        console.error("MongoDB connection error:", err);
+        console.error('MongoDB connection error:', err);
         process.exit(1);
     });

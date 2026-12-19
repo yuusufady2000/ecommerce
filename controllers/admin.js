@@ -400,7 +400,34 @@ exports.revokeSellerStatus = (req, res, next) => {
         .catch(err => next(err));
 };
 
+exports.suspendSeller = (req, res, next) => {
+    const userId = req.params.id;
 
+    if (!userId) {
+        req.flash('errors', 'Invalid user ID.');
+        return res.redirect('/sellerApplication');
+    }
+
+    User.findById(userId)
+        .then(user => {
+            if (!user) {
+                req.flash('errors', 'User not found.');
+                return res.redirect('/sellerApplication');
+            }
+
+            if (user.sellerStatus !== 'approved') {
+                req.flash('errors', 'Only approved sellers can be suspended.');
+                return res.redirect(`/sellerApplication/${userId}`);
+            }
+
+            return user.suspendSellerStatus()
+                .then(() => {
+                    req.flash('success', 'Seller suspended successfully.');
+                    return res.redirect(`/sellerApplication/${userId}`);
+                });
+        })
+        .catch(next);
+};
 
 exports.postApproveBecomeSeller = (req, res, next) => {
     User.findById(req.params.id)
@@ -1076,6 +1103,7 @@ exports.postEditProduct = (req,res,next) => {
     const prodId = req.params.productId;
 
     const title = String(req.body.title || '').trim();
+    const image = req.file ;
     const price = Number(req.body.price);
     const description = String(req.body.description || '').trim();
     const phoneNumber = String(req.body.phoneNumber || '').trim();
@@ -1100,6 +1128,7 @@ exports.postEditProduct = (req,res,next) => {
             product: {
                 _id: prodId,
                 title,
+                image,
                 price: req.body.price,
                 description,
                 phoneNumber,
@@ -1169,6 +1198,7 @@ exports.postEditProduct = (req,res,next) => {
             return res.redirect('/my-product');
         }
         product.title = title;
+        product.file = image;
         product.price = price;
         product.description = description;
         product.phoneNumber = phoneNumber;
@@ -1196,6 +1226,11 @@ exports.postEditProduct = (req,res,next) => {
 }
 
 exports.postAddProduct = (req, res, next) => {
+    console.log('========== ADD PRODUCT REQUEST STARTED ==========');
+console.log('USER:', req.user?._id);
+console.log('SELLER STATUS:', req.user?.sellerStatus);
+console.log('BODY:', req.body);
+console.log('FILE:', req.file);
 
     if (!req.user || req.user.sellerStatus !== 'approved') {
         req.flash('error', 'You must be an approved seller to post products.');
@@ -1205,7 +1240,7 @@ exports.postAddProduct = (req, res, next) => {
     const title = String(req.body.title || '').trim();
     const price = Number(req.body.price);
     const description = String(req.body.description || '').trim();
-    const image = req.file ? req.file.path : '';
+    const image = req.file;
     const phoneNumber = String(req.body.phoneNumber || '').trim();
     const category = String(req.body.category || '').trim();
     const subcategory = String(req.body.subcategory || '').trim();
@@ -1238,6 +1273,7 @@ exports.postAddProduct = (req, res, next) => {
     if (
         !title ||
         !description ||
+
         !phoneNumber ||
         !category ||
         !subcategory ||
@@ -1275,7 +1311,6 @@ if(!image) {
         title: title,
         price: price,
         description: description,
-        image: image,
         phoneNumber: phoneNumber,
         category: category,
         subcategory: subcategory,
@@ -1303,7 +1338,7 @@ if(!image) {
         title,
         price,
         description,
-        image,
+        imageUrl,
         phoneNumber,
         category,
         subcategory,
@@ -1314,68 +1349,48 @@ if(!image) {
         userId: req.user._id
     });
 
-    product.save()
-        .then(() => {
+  product.save()
+    .then(savedProduct => {
+        console.log('PRODUCT SAVED:', savedProduct._id);
 
-            // Notify seller that their product has been published
-            createSellerNotification(req.user._id, {
-                type: 'product',
-                title: 'Product Added Successfully',
-                message: `Your product "${product.title}" has been successfully added to Zeal Marketplace and is now available to customers.`,
-                link: '/my-product'
-            });
+        createSellerNotification(req.user._id, {
+            type: 'product',
+            title: 'Product Added Successfully',
+            message: `Your product "${product.title}" has been successfully added to Zeal Marketplace and is now available to customers.`,
+            link: '/my-product'
+        });
 
-            req.flash(
-                'success',
-                'Your product has been posted successfully!'
-            );
-
-            return res.redirect('/add-product');
-        })
-        .then(() => {
-            // Send push notification to the seller
-            return sendPushNotification({
+        Promise.resolve()
+            .then(() => sendPushNotification({
                 externalId: req.user._id.toString(),
                 title: 'Product Added Successfully',
                 message: `Your product "${product.title}" has been successfully added to Zeal Marketplace and is now available to customers.`
+            }))
+            .catch(error => {
+                console.error('PUSH NOTIFICATION ERROR:', error);
             });
-        })
-        .catch(err => {
-            return res.status(500).render('shop/add-product', {
-                pageTitle: 'Add Product',
-                path: '/add-product',
-                editing: false,
-                hasError: true,
-                product: {
-        title: title,
-        price: price,
-        description: description,
-        image: image,
-        phoneNumber: phoneNumber,
-        category: category,
-        subcategory: subcategory,
-        condition: condition,
-        isNegotiable: isNegotiable,
-        attributes: cleanedAttributes,
-        additionalFeatures: additionalFeatures
-                },
-                errorMessage:' An error occurred while saving your product. Please try again.',
-                successMessage: null,
-                validationErrors: [],
-            });
-        // const error = new Error(err);
-        // error.httpStatusCode = 500;
-        // return next(error);
-    
-            console.error('Product creation failed:', err);
 
-            req.flash(
-                'error',
-                'We could not publish your product. Please try again.'
-            );
+        req.flash(
+            'success',
+            'Your product has been posted successfully!'
+        );
 
-            return res.redirect('/add-product');
-        });
+        return res.redirect('/add-product');
+    })
+    .catch(err => {
+        console.error('PRODUCT SAVE ERROR:', err);
+
+        if (res.headersSent) {
+            return next(err);
+        }
+
+        req.flash(
+            'error',
+            'We could not publish your product. Please try again.'
+        );
+
+        return res.redirect('/add-product');
+    });
 };
 
 exports.postDeleteProduct = (req, res, next) => {

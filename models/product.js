@@ -23,7 +23,7 @@ const productSchema = new Schema({
 
     imageUrl: {
         type: String,
-        default: null
+        required:true
     },
 
     category: {

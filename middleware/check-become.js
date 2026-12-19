@@ -1,5 +1,6 @@
 module.exports = (req, res, next) => {
     if (!req.user) {
+        req.flash('error', 'Please log in to continue.');
         return res.redirect('/login');
     }
 
@@ -10,6 +11,16 @@ module.exports = (req, res, next) => {
 
     if (req.user.sellerStatus === 'pending') {
         req.flash('error', 'Your seller application is pending approval.');
+        return res.redirect('/');
+    }
+
+    if (req.user.sellerStatus === 'suspended') {
+        req.flash('error', 'Your seller account is suspended. You cannot submit another application.');
+        return res.redirect('/');
+    }
+
+    if (req.user.sellerStatus === 'revoked') {
+        req.flash('error', 'Your seller privileges have been revoked.');
         return res.redirect('/');
     }
 

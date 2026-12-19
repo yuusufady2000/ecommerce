@@ -48,9 +48,13 @@ exports.getLogin = (req, res, next) => {
 };
 
 
+
 exports.postLogin = async (req, res, next) => {
     if (req.session.isLoggedIn) {
-        req.flash('error', 'You are already logged in. Please log out before logging into another account.');
+        req.flash(
+            'error',
+            'You are already logged in. Please log out before logging into another account.'
+        );
         return res.redirect('/');
     }
 
@@ -74,7 +78,7 @@ exports.postLogin = async (req, res, next) => {
         const user = await User.findOne({
             $or: [
                 { email: identifier.toLowerCase() },
-                { userName: identifier }
+                { userName: identifier.toLowerCase() }
             ]
         });
 
@@ -90,6 +94,44 @@ exports.postLogin = async (req, res, next) => {
         const doMatch = await bcrypt.compare(password, user.password);
 
         if (!doMatch) {
+            try {
+                await sendEmail({
+                    to: user.email,
+                    subject: 'Unsuccessful Login Attempt – Zeal Inc',
+                    text: 'An unsuccessful login attempt was made on your Zeal Inc account. An incorrect password was entered. If you do not recognize this activity, change your password immediately and contact our support team.',
+                    html: `
+                        <div style="font-family:Arial,sans-serif;max-width:500px;margin:auto;padding:25px;color:#333;line-height:1.6;">
+                            <h2 style="color:#222;">Unsuccessful Login Attempt</h2>
+
+                            <p>Hello,</p>
+
+                            <p>We detected an unsuccessful login attempt on your <strong>Zeal Inc</strong> account.</p>
+
+                            <p>An incorrect password was entered during this attempt.</p>
+
+                            <p>If this was you, no further action is required.</p>
+
+                            <p>If you do not recognize this activity, we recommend that you:</p>
+
+                            <ul>
+                                <li>Change your password immediately.</li>
+                                <li>Contact our support team if you need assistance.</li>
+                            </ul>
+
+                            <p>Your account security is important to us.</p>
+
+                            <p>Thank you for using Zeal Inc.</p>
+
+                            <p style="font-size:12px;color:#777;margin-top:25px;">
+                                This is an automated security notification. Please do not reply to this email.
+                            </p>
+                        </div>
+                    `
+                });
+            } catch (emailError) {
+                console.error('Failed login email error:', emailError);
+            }
+
             return res.status(422).render('auth/login', {
                 path: '/login',
                 pageTitle: 'Login',
@@ -123,7 +165,7 @@ exports.postLogin = async (req, res, next) => {
             await sendPushNotification({
                 externalId: user._id.toString(),
                 title: 'Login Notification',
-                message: 'You have logged in to your account. If this was not you, please change your password immediately or contact support.'
+                message: 'A new login to your Zeal Inc account was successful. If this was not you, change your password immediately and contact support.'
             });
         } catch (err) {
             console.error('Push notification error:', err);
@@ -132,14 +174,32 @@ exports.postLogin = async (req, res, next) => {
         try {
             await sendEmail({
                 to: user.email,
-                subject: 'Login Notification',
-                text: 'You have logged in to your account. If this was not you, please change your password immediately or contact support.',
+                subject: 'New Login to Your Zeal Inc Account',
+                text: 'A new login to your Zeal Inc account was detected. If this was you, no action is required. If you do not recognize this activity, please change your password immediately and contact our support team.',
                 html: `
-                    <div style="font-family:Arial,sans-serif;max-width:500px;margin:auto;padding:25px;">
-                        <h2>Login Notification</h2>
-                        <p>You have successfully logged in to your Zeal Inc account.</p>
-                        <p>If this was not you, please change your password immediately or contact support.</p>
+                    <div style="font-family:Arial,sans-serif;max-width:500px;margin:auto;padding:25px;color:#333;line-height:1.6;">
+                        <h2 style="color:#222;">New Login Detected</h2>
+
+                        <p>Hello,</p>
+
+                        <p>A new login to your <strong>Zeal Inc</strong> account was detected.</p>
+
+                        <p>If this was you, no further action is required.</p>
+
+                        <p>If you do not recognize this activity, we recommend that you:</p>
+
+                        <ul>
+                            <li>Change your password immediately.</li>
+                            <li>Contact our support team for assistance.</li>
+                        </ul>
+
+                        <p>Your account security is important to us.</p>
+
                         <p>Thank you for using Zeal Inc.</p>
+
+                        <p style="font-size:12px;color:#777;margin-top:25px;">
+                            This is an automated security notification. Please do not reply to this email.
+                        </p>
                     </div>
                 `
             });
@@ -148,12 +208,15 @@ exports.postLogin = async (req, res, next) => {
         }
 
         try {
-            await notificationController.createNotification(user._id.toString(), {
-                type: 'account',
-                title: 'Login Notification',
-                message: `You logged in to your account on ${new Date().toLocaleString('en-NG')}. If this was not you, please change your password immediately or contact support.`,
-                link: '/notification'
-            });
+            await notificationController.createNotification(
+                user._id.toString(),
+                {
+                    type: 'account',
+                    title: 'Login Notification',
+                    message: `You logged in to your account on ${new Date().toLocaleString('en-NG')}. If this was not you, please change your password immediately or contact support.`,
+                    link: '/notification'
+                }
+            );
         } catch (notificationError) {
             console.error('Login notification error:', notificationError);
         }
@@ -164,6 +227,7 @@ exports.postLogin = async (req, res, next) => {
         next(err);
     }
 };
+
 
 
 exports.postSignup = (req, res, next) => {

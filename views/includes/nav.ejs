@@ -2,7 +2,11 @@
 <div class="navbar-wrapper">
     <header class="main-header">
 
-        <!-- Mobile menu button -->
+        <a href="/" class="brand-logo">
+            <span class="brand-icon">Z</span>
+            <span class="brand-name">Zeal<span>Store</span></span>
+        </a>
+
         <button
             type="button"
             class="menu-toggle"
@@ -14,14 +18,16 @@
             <span></span>
         </button>
 
-        <!-- Navigation -->
         <nav class="main-nav">
             <ul class="nav-list">
 
-                <!-- Shop dropdown -->
                 <li class="nav-dropdown">
                     <details>
-                        <summary>Shop <span class="dropdown-arrow">⌄</span></summary>
+                        <summary>
+                            Shop
+                            <span class="dropdown-arrow">⌄</span>
+                        </summary>
+
                         <ul class="dropdown-menu">
                             <li><a href="/">Home</a></li>
                             <li><a href="/products">All Products</a></li>
@@ -32,7 +38,6 @@
 
                 <% if (isAuthenticated) { %>
 
-                    <!-- Seller dropdown -->
                     <% if (isSeller || sellerStatus === 'rejected' || !sellerStatus) { %>
                         <li class="nav-dropdown">
                             <details>
@@ -55,7 +60,6 @@
                         </li>
                     <% } %>
 
-                    <!-- Account dropdown -->
                     <li class="nav-dropdown account-dropdown">
                         <details>
                             <summary>
@@ -64,9 +68,35 @@
                             </summary>
 
                             <ul class="dropdown-menu">
-                                <li><a href="/profile">Account Profile</a></li>
-                                <li><a href="/order">My Orders</a></li>
-                                <li><a href="/all">Notifications &#128276;</a></li>
+
+                                <li>
+                                    <a href="/profile">
+                                        <span class="menu-icon">👤</span>
+                                        Account Profile
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a href="/order">
+                                        <span class="menu-icon">📦</span>
+                                        My Orders
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a href="/all" class="notification-link">
+                                        <span class="notification-label">
+                                            <span class="menu-icon">🔔</span>
+                                            Notifications
+                                        </span>
+
+                                        <% if (typeof notificationLength !== 'undefined' && notificationLength > 0) { %>
+                                            <span class="notification-count">
+                                                <%= notificationLength > 99 ? '99+' : notificationLength %>
+                                            </span>
+                                        <% } %>
+                                    </a>
+                                </li>
 
                                 <li class="dropdown-divider"></li>
 
@@ -77,16 +107,20 @@
                                             name="_csrf"
                                             value="<%= csrfToken %>"
                                         >
-                                        <button type="submit">Logout</button>
+
+                                        <button type="submit">
+                                            <span class="menu-icon">↪</span>
+                                            Logout
+                                        </button>
                                     </form>
                                 </li>
+
                             </ul>
                         </details>
                     </li>
 
                 <% } else { %>
 
-                    <!-- Guest links -->
                     <li class="nav-auth">
                         <a href="/login">Sign in</a>
                     </li>
@@ -103,50 +137,62 @@
 </div>
 
 <script>
-const menuToggle = document.querySelector('.menu-toggle');
-const mainNav = document.querySelector('.main-nav');
+document.addEventListener('DOMContentLoaded', function () {
+    const menuToggle = document.querySelector('.menu-toggle');
+    const mainNav = document.querySelector('.main-nav');
+    const header = document.querySelector('.main-header');
 
-// Open and close mobile navigation
-if (menuToggle && mainNav) {
+    if (!menuToggle || !mainNav || !header) return;
+
+    function closeMenu() {
+        mainNav.classList.remove('active');
+        menuToggle.classList.remove('active');
+        menuToggle.setAttribute('aria-expanded', 'false');
+    }
+
     menuToggle.addEventListener('click', function () {
         const isOpen = mainNav.classList.toggle('active');
 
         menuToggle.classList.toggle('active', isOpen);
-        menuToggle.setAttribute('aria-expanded', isOpen);
+        menuToggle.setAttribute('aria-expanded', String(isOpen));
     });
 
-    // Close menu after selecting a link
-    mainNav.querySelectorAll('a').forEach(link => {
+    mainNav.querySelectorAll('a').forEach(function (link) {
         link.addEventListener('click', function () {
-            mainNav.classList.remove('active');
-            menuToggle.classList.remove('active');
-            menuToggle.setAttribute('aria-expanded', 'false');
+            closeMenu();
         });
     });
 
-    // Close menu when clicking outside
     document.addEventListener('click', function (event) {
-        if (
-            !mainNav.contains(event.target) &&
-            !menuToggle.contains(event.target)
-        ) {
-            mainNav.classList.remove('active');
-            menuToggle.classList.remove('active');
-            menuToggle.setAttribute('aria-expanded', 'false');
-        }
-    });
+        if (!header.contains(event.target)) {
+            closeMenu();
 
-    // Close menu with Escape
-    document.addEventListener('keydown', function (event) {
-        if (event.key === 'Escape') {
-            mainNav.classList.remove('active');
-            menuToggle.classList.remove('active');
-            menuToggle.setAttribute('aria-expanded', 'false');
-
-            mainNav.querySelectorAll('details[open]').forEach(dropdown => {
+            mainNav.querySelectorAll('details[open]').forEach(function (dropdown) {
                 dropdown.removeAttribute('open');
             });
         }
     });
-}
+
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') {
+            closeMenu();
+
+            mainNav.querySelectorAll('details[open]').forEach(function (dropdown) {
+                dropdown.removeAttribute('open');
+            });
+        }
+    });
+
+    mainNav.querySelectorAll('.nav-dropdown details').forEach(function (dropdown) {
+        dropdown.addEventListener('toggle', function () {
+            if (!dropdown.open) return;
+
+            mainNav.querySelectorAll('.nav-dropdown details').forEach(function (otherDropdown) {
+                if (otherDropdown !== dropdown) {
+                    otherDropdown.removeAttribute('open');
+                }
+            });
+        });
+    });
+});
 </script>
