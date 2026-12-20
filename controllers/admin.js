@@ -58,7 +58,7 @@ exports.getEditProduct = (req, res, next) => {
 
 exports.getSellerApplication = (req, res, next) => {
     User.find({
-    sellerStatus: { $in: ['pending', 'approved', 'rejected'] }
+    sellerStatus: { $in: ['pending', 'approved', 'rejected', 'suspended', 'revoked']}
 })
         .sort({ createdAt: -1 })
         .then(users => {
