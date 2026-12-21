@@ -5,7 +5,6 @@ const shopController = require('../controllers/shop');
 
 const isAuth = require('../middleware/auth');
 const isSeller = require('../middleware/becomeSeller');
-const checkBecomeSeller = require('../middleware/check-become');
 
 router.get('/', shopController.getIndex);
 router.get('/products', shopController.getProducts);

@@ -429,6 +429,40 @@ exports.suspendSeller = (req, res, next) => {
         .catch(next);
 };
 
+
+exports.reinstateSeller = (req, res, next) => {
+    const userId = req.params.id;
+
+    User.findById(userId)
+        .then(user => {
+            if (!user) {
+                req.flash('error', 'Seller not found.');
+                return res.redirect('/sellerApplication');
+            }
+
+            return user.reinstateSellerStatus()
+                .then(() => {
+                    req.flash(
+                        'success',
+                        'Seller has been reinstated successfully.'
+                    );
+
+                    return res.redirect(`/sellerApplication/${userId}`);
+                });
+        })
+        .catch(err => {
+            console.error('REINSTATE SELLER ERROR:', err);
+
+            req.flash(
+                'error',
+                'Unable to reinstate this seller. Please try again.'
+            );
+
+            return res.redirect(`/sellerApplication/${userId}`);
+        });
+};
+
+
 exports.postApproveBecomeSeller = (req, res, next) => {
     User.findById(req.params.id)
         .then(user => {

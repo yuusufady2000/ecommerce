@@ -7,7 +7,6 @@ const adminController = require('../controllers/admin');
 
 const isAuth = require('../middleware/auth');
 const isSeller = require('../middleware/becomeSeller');
-const checkBecomeSeller = require('../middleware/check-become');
 const Auth = require('../middleware/admin-auth');
 
 router.post(
@@ -65,9 +64,15 @@ router.post(
 );
 
 router.post(
+    '/sellerApplication/:id/reinstate',
+    Auth.isAdmin,
+    adminController.reinstateSeller
+);
+
+router.post(
     '/become-seller',
     isAuth,
-    checkBecomeSeller,
+    isSeller,
     [
         body('name')
             .trim()
@@ -144,7 +149,7 @@ router.post(
 router.get(
     '/become-seller',
     isAuth,
-    checkBecomeSeller,
+    isSeller,
     adminController.getBecomeSeller
 );
 

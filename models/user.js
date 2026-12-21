@@ -166,6 +166,20 @@ userSchema.methods.suspendSellerStatus = function() {
     return this.save();
 };
 
+
+userSchema.methods.reinstateSellerStatus = function() {
+    if (this.sellerStatus !== 'suspended') {
+        return Promise.reject(
+            new Error('Only suspended sellers can be reinstated.')
+        );
+    }
+
+    this.sellerStatus = 'approved';
+
+    return this.save();
+};
+
+
 userSchema.methods.revokeSellerStatus = function() {
     this.sellerStatus = 'revoked';
     this.sellerApplication = null;

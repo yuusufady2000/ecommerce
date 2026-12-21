@@ -1,4 +1,4 @@
-
+require('./instrument');
 require('dotenv').config();
 
 console.log('OneSignal App ID loaded:', !!process.env.ONESIGNAL_APP_ID);
@@ -17,6 +17,7 @@ const { csrfSync } = require('csrf-sync');
 const flash = require('connect-flash');
 const User = require('./models/user');
 const multer = require('multer');
+const Sentry = require('@sentry/node');
 
 const authController = require('./routes/auth');
 const shopRoutes = require('./routes/shop');
@@ -214,14 +215,23 @@ app.use((req, res, next) => {
     next();
 });
 
+
 app.use(authController);
 app.use(shopRoutes);
 app.use(adminAuth);
 app.use(adminRoutes);
 app.use(notificationRoutes);
 
-app.use('/500', errorController.get500);
+// Temporary Sentry test route
+app.get('/sentry-test', (req, res, next) => {
+    next(new Error('Testing Sentry in Zeal Marketplace'));
+});
 
+// Sentry error handler
+Sentry.setupExpressErrorHandler(app);
+
+// Your existing error handlers
+app.use('/500', errorController.get500);
 app.use(errorController.get404);
 
 app.use((error, req, res, next) => {
@@ -240,6 +250,7 @@ app.use((error, req, res, next) => {
 
     return res.redirect('/500');
 });
+
 
 mongoose.connect(MONGODB_URL)
     .then(() => {
