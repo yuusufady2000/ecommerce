@@ -5,12 +5,13 @@ const shopController = require('../controllers/shop');
 
 const isAuth = require('../middleware/auth');
 const isSeller = require('../middleware/becomeSeller');
+const isApproved = require('../middleware/isApprovedSeller');
 
 router.get('/', shopController.getIndex);
 router.get('/products', shopController.getProducts);
-router.get('/my-product', isAuth,isSeller, shopController.getMyProducts);
+router.get('/my-product', isAuth,isApproved, shopController.getMyProducts);
 router.get('/profile', isAuth, shopController.getProfile);
-router.get('/add-product',isAuth,isSeller, shopController.getAddProduct);
+router.get('/add-product',isAuth,isApproved, shopController.getAddProduct);
 router.get('/detail/:productId', shopController.getProductDetails);
 router.post('/cart', isAuth, shopController.postAddToCart);
 router.get('/cart', isAuth, shopController.getCart);

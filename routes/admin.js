@@ -7,12 +7,13 @@ const adminController = require('../controllers/admin');
 
 const isAuth = require('../middleware/auth');
 const isSeller = require('../middleware/becomeSeller');
+const isApproved = require('../middleware/isApprovedSeller');
 const Auth = require('../middleware/admin-auth');
 
 router.post(
     '/add-product',
     isAuth,
-    isSeller,
+    isApproved,
     adminController.postAddProduct
 );
 
@@ -25,13 +26,13 @@ router.get(
 router.post(
     '/delete-product',
     isAuth,
-    isSeller,
+    isApproved,
     adminController.postDeleteProduct
 );
 
-router.post( '/edit-product/:productId', isAuth, isSeller, adminController.postEditProduct);
+router.post( '/edit-product/:productId', isAuth, isApproved, adminController.postEditProduct);
 
-router.get('/edit-product/:productId', isAuth, isSeller, adminController.getEditProduct);
+router.get('/edit-product/:productId', isAuth, isApproved, adminController.getEditProduct);
 
 router.get(
     '/sellerApplication',
