@@ -16,6 +16,8 @@ router.get('/detail/:productId', shopController.getProductDetails);
 router.post('/cart', isAuth, shopController.postAddToCart);
 router.get('/cart', isAuth, shopController.getCart);
 router.post('/cart-delete',isAuth, shopController.cartDelete);
+router.post('/checkout', isAuth, shopController.postCheckout);
+router.get('/checkout', isAuth, shopController.getCheckout);
 
 
 module.exports = router;

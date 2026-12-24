@@ -1,0 +1,230 @@
+
+<%- include('../includes/head.ejs') %>
+<link rel="stylesheet" href="/css/checkout.css">
+
+<%- include('../includes/nav.ejs') %>
+
+<main class="checkout-page">
+
+    <div class="checkout-heading">
+        <div>
+            <span class="checkout-eyebrow">ZEAL MARKETPLACE</span>
+            <h1>Checkout</h1>
+            <p>Review your order before placing it.</p>
+        </div>
+
+        <a href="/cart" class="back-to-cart">
+            &larr; Back to cart
+        </a>
+    </div>
+
+    <div class="checkout-layout">
+
+        <section class="checkout-main">
+
+            <div class="checkout-card">
+                <div class="checkout-card-heading">
+                    <div>
+                        <span class="step-number">01</span>
+                        <h2>Customer Information</h2>
+                    </div>
+                </div>
+
+                <div class="customer-information">
+                    <div class="customer-avatar">
+                   <%= user && user.userName
+    ? user.userName.charAt(0).toUpperCase()
+    : 'U' %>
+                    </div>
+
+                    <div>
+                        <strong>
+                            <%= user && user.name
+                                ? user.name
+                                : 'Your Account' %>
+                        </strong>
+                        <p>
+                            <%= user && user.email
+                                ? user.email
+                                : 'Your registered email' %>
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="checkout-card">
+                <div class="checkout-card-heading">
+                    <div>
+                        <span class="step-number">02</span>
+                        <h2>Review Your Items</h2>
+                    </div>
+                </div>
+
+                <div class="checkout-items">
+
+                    <% if (user && user.cart && user.cart.items.length > 0) { %>
+
+                        <% user.cart.items.forEach(item => { %>
+
+                            <% if (item.productId) { %>
+
+                                <div class="checkout-item">
+
+                                    <div class="checkout-product-image">
+                                        <img
+                                            src="<%= item.productId.imageUrl %>"
+                                            alt="<%= item.productId.title %>"
+                                        >
+                                    </div>
+
+                                    <div class="checkout-product-details">
+                                        <h3>
+                                            <%= item.productId.title %>
+                                        </h3>
+
+                                        <p>
+                                            Quantity:
+                                            <strong><%= item.quantity %></strong>
+                                        </p>
+
+                                        <span class="checkout-product-price">
+                                            ₦<%= Number(item.productId.price).toLocaleString('en-NG') %>
+                                        </span>
+                                    </div>
+
+                                    <div class="checkout-item-total">
+                                        ₦<%= (Number(item.productId.price) * item.quantity).toLocaleString('en-NG') %>
+                                    </div>
+
+                                </div>
+
+                            <% } %>
+
+                        <% }) %>
+
+                    <% } else { %>
+
+                        <div class="empty-checkout">
+                            <p>Your cart is empty.</p>
+                            <a href="/products">Continue shopping</a>
+                        </div>
+
+                    <% } %>
+
+                </div>
+            </div>
+
+            <div class="checkout-notice">
+                <span class="notice-icon">i</span>
+                <div>
+                    <strong>Before placing your order</strong>
+                    <p>
+                        Please confirm that your selected products and
+                        quantities are correct. Your order will be submitted
+                        to Zeal Marketplace for processing.
+                    </p>
+                </div>
+            </div>
+
+        </section>
+
+        <aside class="checkout-sidebar">
+
+            <div class="order-summary-card">
+
+                <h2>Order Summary</h2>
+                <p class="summary-subtitle">
+                    Your purchase details
+                </p>
+
+                <div class="summary-divider"></div>
+
+                <div class="summary-row">
+                    <span>Items</span>
+                    <strong>
+                        <%= user && user.cart
+                            ? user.cart.items.reduce((total, item) => total + item.quantity, 0)
+                            : 0 %>
+                    </strong>
+                </div>
+
+                <div class="summary-row">
+                    <span>Subtotal</span>
+                    <strong>
+                        ₦<%= user && user.cart
+                            ? user.cart.items.reduce((total, item) => {
+                                return total + (
+                                    item.productId
+                                        ? Number(item.productId.price) * item.quantity
+                                        : 0
+                                );
+                            }, 0).toLocaleString('en-NG')
+                            : '0' %>
+                    </strong>
+                </div>
+
+                <div class="summary-row">
+                    <span>Delivery</span>
+                    <strong>Not included</strong>
+                </div>
+
+                <div class="summary-divider"></div>
+
+                <div class="summary-total">
+                    <span>Total</span>
+                    <strong>
+                        ₦<%= user && user.cart
+                            ? user.cart.items.reduce((total, item) => {
+                                return total + (
+                                    item.productId
+                                        ? Number(item.productId.price) * item.quantity
+                                        : 0
+                                );
+                            }, 0).toLocaleString('en-NG')
+                            : '0' %>
+                    </strong>
+                </div>
+
+                <% if (user && user.cart && user.cart.items.length > 0) { %>
+
+                    <form action="/checkout" method="POST">
+
+                        <input
+                            type="hidden"
+                            name="_csrf"
+                            value="<%= csrfToken %>"
+                        >
+
+                        <button type="submit" class="place-order-button">
+                            Place Order
+                            <span>&rarr;</span>
+                        </button>
+
+                    </form>
+
+                <% } else { %>
+
+                    <button class="place-order-button" disabled>
+                        Your cart is empty
+                    </button>
+
+                <% } %>
+
+                <div class="secure-checkout">
+                    <span>✓</span>
+                    <p>Secure order submission</p>
+                </div>
+
+            </div>
+
+            <a href="/products" class="continue-shopping">
+                Continue shopping
+            </a>
+
+        </aside>
+
+    </div>
+
+</main>
+
+<%- include('../includes/end.ejs') %>

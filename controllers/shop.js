@@ -222,3 +222,58 @@ exports.cartDelete = (req, res, next) => {
             return res.redirect('/cart');
         });
 };
+
+
+exports.postCheckout = (req,res,next) => {
+  req.user
+  .populate('cart.items.productId')
+  .then(user => {
+    const products = user.cart.items.map(i => {
+     return {
+          product:{ ...i.productId._doc},
+          productname: i.productId.title,
+          quantity: i.quantity
+        };
+    });
+      const order = new Order({
+    user: {
+      email: req.user.email,
+      userId: req.user
+    },
+    products: products
+  });
+ return order.save();
+  })
+.then(result => {
+  return req.user.clearCart();
+})
+.then(() => {
+  res.redirect('/orders');
+})
+  .catch(err => console.log(err));
+}
+
+exports.getOrders = (req, res, next) => {
+  Order.find({'user.userId': req.user._id})
+  .then(orders => {
+    res.render('shop/orders', {
+      path: '/orders',
+      pageTitle: 'Your Orders',
+      orders: orders,
+      // isAuthenticated: req.isLoggedIn
+    });
+  })
+  .catch(err => console.log(err));
+};
+
+exports.getCheckout = (req, res, next) => {
+    req.user.populate('cart.items.productId')
+        .then(user => {
+            res.render('shop/checkout', {
+                path: '/checkout',
+                pageTitle: 'Checkout',
+                user: user
+            });
+        })
+        .catch(err => next(err));
+};

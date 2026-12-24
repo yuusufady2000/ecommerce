@@ -2,316 +2,172 @@
 <%- include("../includes/head.ejs") %>
 <link rel="stylesheet" href="/css/nav.css">
 <link rel="stylesheet" href="/css/profile.css">
-</head>
-
-<body>
 
 <%- include("../includes/nav.ejs") %>
 
 <main class="profile-page">
 
-    <div class="profile-page-heading">
+    <section class="profile-header">
         <div>
             <span class="profile-eyebrow">ACCOUNT CENTER</span>
             <h1>My Account</h1>
-            <p>
-                Manage your profile, marketplace activity and account preferences.
-            </p>
+            <p>Manage your personal information and account preferences.</p>
         </div>
-    </div>
+    </section>
 
-    <div class="profile-layout">
+    <section class="profile-user-card">
 
-        <aside class="profile-sidebar">
+        <div class="profile-avatar">
+            <%= user && user.name
+                ? user.name.charAt(0).toUpperCase()
+                : 'U' %>
+        </div>
 
-            <div class="profile-sidebar-user">
+        <div class="profile-user-details">
+            <h2><%= user && user.name ? user.name : 'User' %></h2>
+            <p>
+                @<%= user && user.userName ? user.userName : 'username' %>
+            </p>
+            <span class="profile-member-badge">Zeal Member</span>
+        </div>
 
-                <div class="profile-avatar">
-                    <%= user && user.name
-                        ? user.name.charAt(0).toUpperCase()
-                        : 'U' %>
-                </div>
+    </section>
 
-                <h2>
-                    <%= user && user.name ? user.name : 'User' %>
-                </h2>
+    <section class="profile-section">
 
-                <p>
-                    @<%= user && user.userName
-                        ? user.userName
-                        : 'username' %>
-                </p>
-
-                <span class="profile-member-badge">
-                    Zeal Member
-                </span>
-
+        <div class="profile-section-heading">
+            <div>
+                <h2>Account Information</h2>
+                <p>View and manage your personal account details.</p>
             </div>
+        </div>
 
-            <nav class="profile-account-nav">
+        <div class="profile-menu-list">
 
-                <span class="profile-nav-heading">ACCOUNT MENU</span>
-
-                <a href="/profile" class="profile-nav-link active">
-                    <span class="profile-nav-icon">▣</span>
-                    <span>My Account</span>
-                    <span class="profile-nav-arrow">›</span>
-                </a>
-
-                <a href="/personal-information" class="profile-nav-link">
-                    <span class="profile-nav-icon">♙</span>
-                    <span>Personal Information</span>
-                    <span class="profile-nav-arrow">›</span>
-                </a>
-
-                <a href="/my-product" class="profile-nav-link">
-                    <span class="profile-nav-icon">▤</span>
-                    <span>My Products</span>
-                    <span class="profile-nav-arrow">›</span>
-                </a>
-
-                <a href="/order" class="profile-nav-link">
-                    <span class="profile-nav-icon">▧</span>
-                    <span>My Orders</span>
-                    <span class="profile-nav-arrow">›</span>
-                </a>
-
-                <a href="/notification" class="profile-nav-link">
-                    <span class="profile-nav-icon">♧</span>
-                    <span>Notifications</span>
-                    <span class="profile-nav-arrow">›</span>
-                </a>
-
-                <a href="/my-product" class="profile-nav-link">
-                    <span class="profile-nav-icon">▣</span>
-                    <span>Seller Center</span>
-                    <span class="profile-nav-arrow">›</span>
-                </a>
-
-                <div class="profile-nav-divider"></div>
-
-                <span class="profile-nav-heading">PREFERENCES</span>
-
-                <a href="/setting" class="profile-nav-link">
-                    <span class="profile-nav-icon">⚙</span>
-                    <span>Settings</span>
-                    <span class="profile-nav-arrow">›</span>
-                </a>
-
-                <a href="/theme" class="profile-nav-link">
-                    <span class="profile-nav-icon">◐</span>
-                    <span>Appearance</span>
-                    <span class="profile-nav-arrow">›</span>
-                </a>
-
-                <a href="/support" class="profile-nav-link">
-                    <span class="profile-nav-icon">?</span>
-                    <span>Help & Support</span>
-                    <span class="profile-nav-arrow">›</span>
-                </a>
-
-                <div class="profile-nav-divider"></div>
-
-                <form action="/logout" method="POST" class="profile-logout-form">
-
-                    <input
-                        type="hidden"
-                        name="_csrf"
-                        value="<%= csrfToken %>">
-
-                    <button type="submit" class="profile-logout-button">
-                        <span class="profile-nav-icon">↪</span>
-                        <span>Logout</span>
-                    </button>
-
-                </form>
-
-            </nav>
-
-        </aside>
-
-        <section class="profile-content">
-
-            <div class="profile-welcome-card">
-
-                <div class="profile-welcome-content">
-
-                    <span class="profile-welcome-label">
-                        YOUR ZEAL ACCOUNT
-                    </span>
-
-                    <h2>
-                        Welcome back,<br>
-                        <span>
-                            <%= user && user.name
-                                ? user.name.split(' ')[0]
-                                : 'User' %>
-                        </span>
-                    </h2>
-
-                    <p>
-                        Manage your account information, marketplace
-                        activities and personal preferences from one place.
-                    </p>
-
+            <a href="/personal-information" class="profile-menu-item">
+                <span class="profile-menu-icon personal-icon">♙</span>
+                <div class="profile-menu-text">
+                    <h3>Personal Information</h3>
+                    <p>Manage your name, username, email and phone number.</p>
                 </div>
+                <span class="profile-menu-arrow">›</span>
+            </a>
 
-                <div class="profile-welcome-decoration">
-
-                    <div class="profile-welcome-logo">
-                        <strong>ZEAL</strong>
-                        <small>MARKETPLACE</small>
-                    </div>
-
+            <a href="/setting" class="profile-menu-item">
+                <span class="profile-menu-icon settings-icon">⚙</span>
+                <div class="profile-menu-text">
+                    <h3>Account Settings</h3>
+                    <p>Manage your account preferences and security.</p>
                 </div>
+                <span class="profile-menu-arrow">›</span>
+            </a>
 
+        </div>
+
+    </section>
+
+    <section class="profile-section">
+
+        <div class="profile-section-heading">
+            <div>
+                <h2>Marketplace</h2>
+                <p>Manage your buying and selling activities.</p>
             </div>
+        </div>
 
-            <section class="profile-panel">
+        <div class="profile-menu-list">
 
-                <div class="profile-panel-heading">
-                    <div>
-                        <span class="profile-panel-label">
-                            ACCOUNT SETTINGS
-                        </span>
-
-                        <h3>Manage Your Account</h3>
-
-                        <p>
-                            Select an option below to manage your account.
-                        </p>
-                    </div>
+            <a href="/my-product" class="profile-menu-item">
+                <span class="profile-menu-icon products-icon">▤</span>
+                <div class="profile-menu-text">
+                    <h3>My Products</h3>
+                    <p>Manage and update your marketplace listings.</p>
                 </div>
+                <span class="profile-menu-arrow">›</span>
+            </a>
 
-                <div class="profile-menu-list">
-
-                    <a href="/personal-information" class="profile-menu-item">
-
-                        <span class="profile-menu-icon">♙</span>
-
-                        <div class="profile-menu-text">
-                            <h4>Personal Information</h4>
-                            <p>
-                                View your name, username, email and phone number.
-                            </p>
-                        </div>
-
-                        <span class="profile-menu-arrow">›</span>
-
-                    </a>
-
-                    <a href="/my-product" class="profile-menu-item">
-
-                        <span class="profile-menu-icon">▤</span>
-
-                        <div class="profile-menu-text">
-                            <h4>My Products</h4>
-                            <p>
-                                Manage and update your marketplace listings.
-                            </p>
-                        </div>
-
-                        <span class="profile-menu-arrow">›</span>
-
-                    </a>
-
-                    <a href="/order" class="profile-menu-item">
-
-                        <span class="profile-menu-icon">▧</span>
-
-                        <div class="profile-menu-text">
-                            <h4>My Orders</h4>
-                            <p>
-                                View your orders and track your purchases.
-                            </p>
-                        </div>
-
-                        <span class="profile-menu-arrow">›</span>
-
-                    </a>
-
-                    <a href="/notification" class="profile-menu-item">
-
-                        <span class="profile-menu-icon">♧</span>
-
-                        <div class="profile-menu-text">
-                            <h4>Notifications</h4>
-                            <p>
-                                Check your account and marketplace updates.
-                            </p>
-                        </div>
-
-                        <span class="profile-menu-arrow">›</span>
-
-                    </a>
-
-                    <a href="/my-product" class="profile-menu-item">
-
-                        <span class="profile-menu-icon">▣</span>
-
-                        <div class="profile-menu-text">
-                            <h4>Seller Center</h4>
-                            <p>
-                                Access your seller dashboard and store activities.
-                            </p>
-                        </div>
-
-                        <span class="profile-menu-arrow">›</span>
-
-                    </a>
-
-                    <a href="/setting" class="profile-menu-item">
-
-                        <span class="profile-menu-icon">⚙</span>
-
-                        <div class="profile-menu-text">
-                            <h4>Settings</h4>
-                            <p>
-                                Manage your account preferences and settings.
-                            </p>
-                        </div>
-
-                        <span class="profile-menu-arrow">›</span>
-
-                    </a>
-
-                    <a href="/theme" class="profile-menu-item">
-
-                        <span class="profile-menu-icon">◐</span>
-
-                        <div class="profile-menu-text">
-                            <h4>Appearance</h4>
-                            <p>
-                                Customize how Zeal Marketplace looks.
-                            </p>
-                        </div>
-
-                        <span class="profile-menu-arrow">›</span>
-
-                    </a>
-
-                    <a href="/support" class="profile-menu-item">
-
-                        <span class="profile-menu-icon">?</span>
-
-                        <div class="profile-menu-text">
-                            <h4>Help & Support</h4>
-                            <p>
-                                Get assistance with your account and orders.
-                            </p>
-                        </div>
-
-                        <span class="profile-menu-arrow">›</span>
-
-                    </a>
-
+            <a href="/order" class="profile-menu-item">
+                <span class="profile-menu-icon orders-icon">▧</span>
+                <div class="profile-menu-text">
+                    <h3>My Orders</h3>
+                    <p>View your orders and track your purchases.</p>
                 </div>
+                <span class="profile-menu-arrow">›</span>
+            </a>
 
-            </section>
+            <a href="/my-product" class="profile-menu-item">
+                <span class="profile-menu-icon seller-icon">▣</span>
+                <div class="profile-menu-text">
+                    <h3>Seller Center</h3>
+                    <p>Access your seller dashboard and store activities.</p>
+                </div>
+                <span class="profile-menu-arrow">›</span>
+            </a>
 
-        </section>
+        </div>
 
-    </div>
+    </section>
+
+    <section class="profile-section">
+
+        <div class="profile-section-heading">
+            <div>
+                <h2>More</h2>
+                <p>Additional account options and assistance.</p>
+            </div>
+        </div>
+
+        <div class="profile-menu-list">
+
+            <a href="/notification" class="profile-menu-item">
+                <span class="profile-menu-icon notification-icon">♧</span>
+                <div class="profile-menu-text">
+                    <h3>Notifications</h3>
+                    <p>Check your account and marketplace updates.</p>
+                </div>
+                <span class="profile-menu-arrow">›</span>
+            </a>
+
+            <a href="/theme" class="profile-menu-item">
+                <span class="profile-menu-icon appearance-icon">◐</span>
+                <div class="profile-menu-text">
+                    <h3>Appearance</h3>
+                    <p>Customize how Zeal Marketplace looks.</p>
+                </div>
+                <span class="profile-menu-arrow">›</span>
+            </a>
+
+            <a href="/support" class="profile-menu-item">
+                <span class="profile-menu-icon support-icon">?</span>
+                <div class="profile-menu-text">
+                    <h3>Help & Support</h3>
+                    <p>Get assistance with your account and orders.</p>
+                </div>
+                <span class="profile-menu-arrow">›</span>
+            </a>
+
+        </div>
+
+    </section>
+
+    <form action="/logout" method="POST" class="profile-logout-form">
+
+        <input
+            type="hidden"
+            name="_csrf"
+            value="<%= csrfToken %>">
+
+        <button type="submit" class="profile-logout-button">
+            <span>↪</span>
+            Logout from your account
+        </button>
+
+    </form>
+
+    <footer class="profile-footer">
+        <span>ZEAL MARKETPLACE</span>
+        <p>Your marketplace, your experience.</p>
+    </footer>
 
 </main>
 
