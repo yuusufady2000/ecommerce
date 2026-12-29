@@ -79,10 +79,12 @@ const userSchema = new Schema({
     },
 
     userName: {
-        type: String,
-        required: true,
-        trim: true
-    },
+    type: String,
+    required: true,
+    trim: true,
+    unique: true,
+    index: true
+},
 
     email: {
         type: String,

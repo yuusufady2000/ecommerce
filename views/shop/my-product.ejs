@@ -39,7 +39,7 @@
                 <div class="overview-card">
                     <span class="overview-label">Total Products</span>
 
-                    <strong><%= prods.length %></strong>
+                    <strong id="totalProductsCount"><%= prods.length %></strong>
 
                     <span class="overview-description">
                         Products in your shop
@@ -60,8 +60,7 @@
 
         </section>
 
-
-        <section class="products-section">
+        <section class="products-section" id="productsSection">
 
             <div class="products-section-heading">
 
@@ -73,21 +72,32 @@
                     </p>
                 </div>
 
-                <span class="product-count">
+                <span class="product-count" id="productCount">
                     <%= prods.length %>
                     <%= prods.length === 1 ? 'Product' : 'Products' %>
                 </span>
 
             </div>
 
-
             <% if (prods.length > 0) { %>
 
-                <div class="products-grid">
+                <div class="products-grid" id="productsGrid">
 
                     <% for (let product of prods) { %>
 
                         <article class="product-card">
+
+                            <input
+                                type="hidden"
+                                name="_csrf"
+                                value="<%= csrfToken %>"
+                            >
+
+                            <input
+                                type="hidden"
+                                name="productId"
+                                value="<%= product._id %>"
+                            >
 
                             <div class="product-image-wrapper">
 
@@ -113,7 +123,6 @@
                                 </span>
 
                             </div>
-
 
                             <div class="product-card-content">
 
@@ -147,7 +156,6 @@
 
                                 <div class="product-card-divider"></div>
 
-
                                 <div class="product-card-actions">
 
                                     <a
@@ -158,35 +166,14 @@
                                         Edit Product
                                     </a>
 
-
-                                    <form
-                                        action="/delete-product"
-                                        method="POST"
-                                        class="delete-product-form"
+                                    <button
+                                        type="button"
+                                        class="delete-product-btn"
+                                        onclick="openDeleteModal(this)"
+                                        aria-label="Delete product"
                                     >
-
-                                        <input
-                                            type="hidden"
-                                            name="_csrf"
-                                            value="<%= csrfToken %>"
-                                        >
-
-                                        <input
-                                            type="hidden"
-                                            name="productId"
-                                            value="<%= product._id %>"
-                                        >
-
-                                        <button
-                                            type="button"
-                                            class="delete-product-btn"
-                                            onclick="openDeleteModal(this)"
-                                            aria-label="Delete product"
-                                        >
-                                            <span>Delete</span>
-                                        </button>
-
-                                    </form>
+                                        <span>Delete</span>
+                                    </button>
 
                                 </div>
 
@@ -198,10 +185,9 @@
 
                 </div>
 
-
             <% } else { %>
 
-                <div class="empty-products">
+                <div class="empty-products" id="emptyProducts">
 
                     <div class="empty-products-icon">
                         <span>▧</span>
@@ -225,7 +211,6 @@
         </section>
 
     </main>
-
 
     <!-- SUCCESS / ERROR MODAL -->
 
@@ -270,7 +255,6 @@
 
     <% } %>
 
-
     <!-- DELETE CONFIRMATION MODAL -->
 
     <div class="delete-modal-overlay" id="deleteModal">
@@ -311,7 +295,7 @@
                     type="button"
                     class="confirm-delete-btn"
                     id="confirmDeleteButton"
-                    onclick="confirmProductDelete()"
+                    onclick="deleteProduct(this)"
                 >
                     Yes, Delete
                 </button>
@@ -321,109 +305,7 @@
         </div>
 
     </div>
-
-
-    <script>
-
-        let selectedDeleteForm = null;
-
-        function openDeleteModal(button) {
-
-            selectedDeleteForm = button.closest('form');
-
-            document
-                .getElementById('deleteModal')
-                .classList.add('active');
-
-        }
-
-
-        function closeDeleteModal() {
-
-            document
-                .getElementById('deleteModal')
-                .classList.remove('active');
-
-            selectedDeleteForm = null;
-
-        }
-
-
-        function confirmProductDelete() {
-
-            if (!selectedDeleteForm) {
-                return;
-            }
-
-            const confirmButton = document.getElementById('confirmDeleteButton');
-
-            confirmButton.disabled = true;
-            confirmButton.textContent = 'Deleting...';
-
-            selectedDeleteForm.submit();
-
-        }
-
-
-        function closeMessageModal() {
-
-            const messageModal = document.getElementById('messageModal');
-
-            if (messageModal) {
-                messageModal.classList.remove('active');
-            }
-
-        }
-
-
-        document.addEventListener('DOMContentLoaded', function () {
-
-            const messageModal = document.getElementById('messageModal');
-
-            if (messageModal) {
-                messageModal.classList.add('active');
-            }
-
-
-            const deleteModal = document.getElementById('deleteModal');
-
-            deleteModal.addEventListener('click', function (event) {
-
-                if (event.target === this) {
-                    closeDeleteModal();
-                }
-
-            });
-
-
-            if (messageModal) {
-
-                messageModal.addEventListener('click', function (event) {
-
-                    if (event.target === this) {
-                        closeMessageModal();
-                    }
-
-                });
-
-            }
-
-
-            document.addEventListener('keydown', function (event) {
-
-                if (event.key === 'Escape') {
-                    closeDeleteModal();
-                    closeMessageModal();
-                }
-
-            });
-
-        });
-
-    </script>
-
-
+   <script src="/js/admin.js" defer></script>
     <%- include('../includes/end.ejs') %>
 
-</body>
-</html>
+ 

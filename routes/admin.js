@@ -23,7 +23,7 @@ router.get(
     adminController.getProductDetails
 );
 
-router.post(
+router.delete(
     '/delete-product',
     isAuth,
     isApproved,

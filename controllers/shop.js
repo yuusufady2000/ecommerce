@@ -1,28 +1,50 @@
 const Product =  require('../models/product');
 const User =  require('../models/user');
 
-exports.getIndex = async (req, res, next) => {
-    const page = Number(req.query.page) || 1;
-    const perPage = 40;
-const activeSellerIds = await User.distinct('_id');
 
-const products = await Product.find({
-    userId: { $in: activeSellerIds }
-}).populate('userId')
-        .sort({ createdAt: -1 })
-        .skip((page - 1) * perPage)
-        .limit(perPage)
-        .populate('userId')
-        .then(products => {
-            res.render('shop/', {
-                pageTitle: 'Shop',
-                path: '/',
-                prods: products,
-                errorMessage: req.flash('error')[0]
-            });
-        })
-        .catch(err => next(err));
+const ITEMS_PER_PAGE = 2;
+
+exports.getIndex = async (req, res, next) => {
+    try {
+        const activeSellerIds = await User.distinct('_id');
+
+        const filter = {
+            userId: { $in: activeSellerIds }
+        };
+
+        const totalProducts = await Product.countDocuments(filter);
+
+        const totalPages = Math.ceil(totalProducts / ITEMS_PER_PAGE);
+
+        let currentPage = parseInt(req.query.page, 10) || 1;
+
+        currentPage = Math.max(1, currentPage);
+
+        if (totalPages > 0) {
+            currentPage = Math.min(currentPage, totalPages);
+        }
+
+        const products = await Product.find(filter)
+            .populate('userId')
+            .sort({ createdAt: -1 })
+            .skip((currentPage - 1) * ITEMS_PER_PAGE)
+            .limit(ITEMS_PER_PAGE);
+
+        res.render('shop/', {
+            pageTitle: 'Shop',
+            path: '/',
+            prods: products,
+            currentPage: currentPage,
+            totalPages: totalPages,
+            totalProducts: totalProducts,
+            errorMessage: req.flash('error')[0] || null
+        });
+
+    } catch (err) {
+        next(err);
+    }
 };
+
 
 exports.getProducts = (req,res,next) => {
     const userId = req.user ? req.user._id : null;
@@ -224,6 +246,7 @@ exports.cartDelete = (req, res, next) => {
 };
 
 
+
 exports.postCheckout = (req,res,next) => {
   req.user
   .populate('cart.items.productId')
@@ -276,4 +299,16 @@ exports.getCheckout = (req, res, next) => {
             });
         })
         .catch(err => next(err));
+};
+
+exports.getPersonalInformation = (req, res, next) => {
+    if (!req.user) {
+        return res.redirect('/login');
+    }
+
+    return res.render('shop/personalinf', {
+        path: '/personal-information',
+        pageTitle: 'Personal Information',
+        user: req.user
+    });
 };

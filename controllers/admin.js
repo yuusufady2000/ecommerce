@@ -1427,29 +1427,50 @@ if(!image) {
     });
 };
 
-exports.postDeleteProduct = (req, res, next) => {
-    const prodId = req.body.productId;
-    const userId = req.user._id;
+exports.postDeleteProduct = async (req, res, next) => {
+    try {
+        if (!req.user) {
+            return res.status(401).json({
+                success: false,
+                message: 'Please log in to continue.'
+            });
+        }
 
-    Product.findOne({
-        _id: prodId,
-        userId: userId
-    })
-        .then(product => {
-            if (!product) {
-                req.flash('error', 'Product not found or you are not authorized to delete it.');
-                return res.redirect('/my-product');
-            }
+        const prodId = req.body.productId;
 
-            return Product.findByIdAndDelete(prodId)
-                .then(() => {
-                    req.flash('success', 'Product deleted successfully.');
-                    return res.redirect('/my-product');
-                });
-        })
-        .catch(err => {
-            console.error('Product deletion failed:', err);
-            req.flash('error', 'We could not delete your product. Please try again.');
-            return res.redirect('/my-product');
+        if (!prodId || !require('mongoose').Types.ObjectId.isValid(prodId)) {
+            return res.status(400).json({
+                success: false,
+                message: 'Invalid product ID.'
+            });
+        }
+
+        const product = await Product.findOne({
+            _id: prodId,
+            userId: req.user._id
         });
+
+        if (!product) {
+            return res.status(404).json({
+                success: false,
+                message: 'Product not found or you are not authorized to delete it.'
+            });
+        }
+
+        await Product.findByIdAndDelete(prodId);
+
+        return res.status(200).json({
+            success: true,
+            message: 'Product deleted successfully.',
+            productId: prodId
+        });
+
+    } catch (err) {
+        console.error('DELETE PRODUCT ERROR:', err);
+
+        return res.status(500).json({
+            success: false,
+            message: 'Unable to delete product. Please try again.'
+        });
+    }
 };

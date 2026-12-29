@@ -18,6 +18,12 @@ router.get('/cart', isAuth, shopController.getCart);
 router.post('/cart-delete',isAuth, shopController.cartDelete);
 router.post('/checkout', isAuth, shopController.postCheckout);
 router.get('/checkout', isAuth, shopController.getCheckout);
+router.get('/personal-information', isAuth, shopController.getPersonalInformation);
+
+// router.get('/profile/edit', isAuth, shopController.getEditPersonalInformation);
+
+// router.post('/profile/edit', isAuth, shopController.postEditPersonalInformation);
+
 
 
 module.exports = router;

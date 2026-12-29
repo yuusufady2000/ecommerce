@@ -508,6 +508,114 @@
 
 
 /* =========================
+   MARKETPLACE PAGINATION
+========================= */
+
+.market-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    width: 100%;
+    margin: 50px 0 20px;
+    padding-top: 25px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.pagination-info {
+    color: #64748b;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.pagination-info strong {
+    color: #172033;
+}
+
+.pagination-controls {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: nowrap;
+}
+
+.pagination-number,
+.pagination-arrow {
+    display: inline-flex;
+    flex: 0 0 43px;
+    align-items: center;
+    justify-content: center;
+    width: 43px;
+    height: 43px;
+    box-sizing: border-box;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background: #ffffff;
+    color: #334155;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.pagination-number:hover,
+.pagination-arrow:hover {
+    border-color: #2563eb;
+    background: #eff6ff;
+    color: #2563eb;
+    transform: translateY(-2px);
+}
+
+.pagination-number.active {
+    border-color: #2563eb;
+    background: #2563eb;
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+}
+
+.pagination-arrow.disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+.pagination-dots {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 20px;
+    color: #94a3b8;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+/* MOBILE */
+
+@media (max-width: 480px) {
+    .market-pagination {
+        flex-direction: column;
+        align-items: center;
+        gap: 15px;
+        margin-top: 35px;
+    }
+
+    .pagination-controls {
+        gap: 6px;
+    }
+
+    .pagination-number,
+    .pagination-arrow {
+        flex-basis: 37px;
+        width: 37px;
+        height: 37px;
+        border-radius: 8px;
+        font-size: 12px;
+    }
+}
+
+/* =========================
    TABLET
 ========================= */
 

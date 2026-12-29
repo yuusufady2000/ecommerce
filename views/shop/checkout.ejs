@@ -187,20 +187,13 @@
 
                 <% if (user && user.cart && user.cart.items.length > 0) { %>
 
-                    <form action="/checkout" method="POST">
-
-                        <input
-                            type="hidden"
-                            name="_csrf"
-                            value="<%= csrfToken %>"
-                        >
+                    <a href="/post-order"> Place Order
+                            <span>&rarr;</span></a>
 
                         <button type="submit" class="place-order-button">
-                            Place Order
-                            <span>&rarr;</span>
+                           
                         </button>
 
-                    </form>
 
                 <% } else { %>
 

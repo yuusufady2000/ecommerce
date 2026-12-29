@@ -1,0 +1,106 @@
+ <%- include('../includes/head.ejs') %>
+<link rel="stylesheet" href="/css/personal-information.css">
+<link rel="stylesheet" href="/css/nav.css">
+
+</head>
+<body>
+
+    <%- include('../includes/nav.ejs') %>
+
+    <main class="personal-page">
+
+        <div class="personal-header">
+            <div>
+                <span class="personal-eyebrow">ACCOUNT SETTINGS</span>
+                <h1>Personal Information</h1>
+                <p>Manage and update your personal account details.</p>
+            </div>
+
+            <a href="/profile" class="back-link">← Back to profile</a>
+        </div>
+
+        <section class="personal-card">
+
+            <div class="personal-card-header">
+                <div class="profile-avatar">
+                    <%= user.userName
+                        ? user.userName.charAt(0).toUpperCase()
+                        : 'U' %>
+                </div>
+
+                <div class="profile-heading">
+                    <h2><%= user.userName || 'User' %></h2>
+                    <span>Personal account</span>
+                </div>
+
+                <a href="/profile/edit" class="edit-button">
+                    <span>✎</span> Edit Information
+                </a>
+            </div>
+
+            <div class="personal-divider"></div>
+
+            <div class="information-section">
+                <h3>Basic Information</h3>
+
+                <div class="information-grid">
+
+                    <div class="information-item">
+                        <span>Full Name</span>
+                        <strong><%= user.name || 'Not provided' %></strong>
+                    </div>
+
+                    <div class="information-item">
+                        <span>Username</span>
+                        <strong><%= user.userName || 'Not provided' %></strong>
+                    </div>
+
+                    <div class="information-item">
+                        <span>Email Address</span>
+                        <strong><%= user.email || 'Not provided' %></strong>
+                    </div>
+
+                    <div class="information-item">
+                        <span>Phone Number</span>
+                        <strong><%= user.phoneNumber || 'Not provided' %></strong>
+                    </div>
+
+                    <div class="information-item">
+                        <span>Account Type</span>
+                        <strong>
+                            <%= user.sellerStatus === 'approved'
+                                ? 'Approved Seller'
+                                : user.sellerStatus === 'pending'
+                                ? 'Seller Application Pending'
+                                : user.sellerStatus === 'suspended'
+                                ? 'Suspended Seller'
+                                : user.sellerStatus === 'revoked'
+                                ? 'Seller Access Revoked'
+                                : user.sellerStatus === 'rejected'
+                                ? 'Seller Application Rejected'
+                                : 'Customer' %>
+                        </strong>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="personal-divider"></div>
+
+            <div class="personal-security">
+                <div>
+                    <h3>Account Security</h3>
+                    <p>Keep your account information safe and up to date.</p>
+                </div>
+
+                <a href="/change-password" class="security-link">
+                    Change password →
+                </a>
+            </div>
+
+        </section>
+
+    </main>
+
+    <%- include("../includes/end.ejs") %>
+

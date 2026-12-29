@@ -85,8 +85,8 @@
 </button>
 
             <span class="market-products-count">
-                <%= prods.length %>
-                <%= prods.length === 1 ? 'product' : 'products' %>
+                <%= totalProducts %>
+<%= totalProducts === 1 ? 'product' : 'products' %>
             </span>
 
         </div>
@@ -195,6 +195,97 @@
                 <% }) %>
 
             </div>
+          
+<% if (totalPages > 1) { %>
+
+    <nav class="market-pagination" aria-label="Product pagination">
+
+        <span class="pagination-info">
+            Page <strong><%= currentPage %></strong> of <strong><%= totalPages %></strong>
+        </span>
+
+        <div class="pagination-controls">
+
+            <% if (currentPage > 1) { %>
+
+                <a
+                    href="/?page=<%= currentPage - 1 %>#market-products"
+                    class="pagination-arrow"
+                    aria-label="Previous page"
+                >
+                    <i class="fa-solid fa-chevron-left"></i>
+                </a>
+
+            <% } else { %>
+
+                <span class="pagination-arrow disabled">
+                    <i class="fa-solid fa-chevron-left"></i>
+                </span>
+
+            <% } %>
+
+
+            <% 
+                const pages = [];
+
+                for (let page = 1; page <= totalPages; page++) {
+                    if (
+                        page === 1 ||
+                        page === totalPages ||
+                        (page >= currentPage - 1 && page <= currentPage + 1)
+                    ) {
+                        pages.push(page);
+                    }
+                }
+            %>
+
+            <% let previousPage = 0; %>
+
+            <% pages.forEach(page => { %>
+
+                <% if (previousPage && page - previousPage > 1) { %>
+
+                    <span class="pagination-dots">...</span>
+
+                <% } %>
+
+                <a
+                    href="/?page=<%= page %>#market-products"
+                    class="pagination-number <%= currentPage === page ? 'active' : '' %>"
+                    <%= currentPage === page ? 'aria-current="page"' : '' %>
+                >
+                    <%= page %>
+                </a>
+
+                <% previousPage = page; %>
+
+            <% }); %>
+
+
+            <% if (currentPage < totalPages) { %>
+
+                <a
+                    href="/?page=<%= currentPage + 1 %>#market-products"
+                    class="pagination-arrow"
+                    aria-label="Next page"
+                >
+                    <i class="fa-solid fa-chevron-right"></i>
+                </a>
+
+            <% } else { %>
+
+                <span class="pagination-arrow disabled">
+                    <i class="fa-solid fa-chevron-right"></i>
+                </span>
+
+            <% } %>
+
+        </div>
+
+    </nav>
+
+<% } %>
+
 
         <% } else { %>
 
